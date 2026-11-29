@@ -1,0 +1,56 @@
+\section{Algorithm derivations}\label{app:algorithms}
+
+\subsection{Correlation threshold for the Fisher-$z$ test}
+For a partial correlation $\rho=\rho_{ij\cdot S}$ with $|S|=\ell$, the statistic $z=\operatorname{artanh}\rho=\tfrac12\ln\frac{1+\rho}{1-\rho}$ satisfies $\sqrt{N-\ell-3}\,z\sim\mathcal{N}(0,1)$ approximately under $\rho=0$. The null is retained iff $2\bigl(1-\Phi(\sqrt{N-\ell-3}\,|z|)\bigr)>\alpha$, i.e. iff $|z|<z_{1-\alpha/2}/\sqrt{N-\ell-3}$ with $z_{1-\alpha/2}=\Phi^{-1}(1-\alpha/2)$. Since $\operatorname{artanh}$ is strictly increasing and odd, applying $\tanh$ to both sides gives
+\begin{equation}
+  |\rho| < c_\ell=\tanh\!\Bigl(z_{1-\alpha/2}/\sqrt{N-\ell-3}\Bigr).
+\end{equation}
+The threshold requires $N>\ell+3$.
+
+\subsection{First-order partial correlation}
+For $S=\{k\}$, regress $X_i$ and $X_j$ on $X_k$ with standardised variables. The residual of $X_i$ is $X_i-r_{ik}X_k$ with variance $1-r_{ik}^2$ and likewise for $X_j$; the residual covariance is $r_{ij}-r_{ik}r_{jk}$. Hence
+\begin{equation}
+  \rho_{ij\cdot k}=\frac{r_{ij}-r_{ik}\,r_{jk}}{\sqrt{(1-r_{ik}^2)(1-r_{jk}^2)}},
+\end{equation}
+where $r_{ab}$ are entries of $\mathbf{R}$. The expression is evaluated for all (edge, $k$) pairs as an element-wise array operation.
+
+\subsection{Partial correlation from the inverse submatrix}
+Let $S'=S\cup\{i,j\}$ and $\mathbf{B}=(\mathbf{R}_{S'S'})^{-1}$. By the block-inverse formula, the conditional covariance of $(X_i,X_j)$ given $X_S$ is the inverse of the $2\times2$ block of $\mathbf{B}$ indexed by $\{i,j\}$, so
+\begin{equation}
+  \rho_{ij\cdot S}=-\frac{B_{ij}}{\sqrt{B_{ii}B_{jj}}}.
+\end{equation}
+The inverse of an $(\ell+2)\times(\ell+2)$ matrix costs $O(\ell^3)$; this is the quantity computed by the Gauss--Jordan routine of the edge-parallel kernel. The formula fails when $\mathbf{R}_{S'S'}$ is singular, which is why variables that are constant or collinear are removed upstream, and why non-finite or near-unit values are re-tested exactly.
+
+\subsection{Order independence of PC-stable (sketch)}
+Fix a level $\ell$ and let $\mathbf{A}^{\mathrm f}$ be the frozen adjacency. Whether an edge $\{i,j\}$ is deleted depends only on the outcomes of tests $T(i,j,S)$ with $S\subseteq\mathrm{adj}^{\mathrm f}(i)\setminus\{j\}$ or $S\subseteq\mathrm{adj}^{\mathrm f}(j)\setminus\{i\}$, and these outcomes are functions of $\mathbf{R}$, $N$ and $\alpha$ only. Neither the sets $\mathrm{adj}^{\mathrm f}$ nor the test values depend on the processing order, so the set of deleted edges is a function of $\mathbf{A}^{\mathrm f}$, and the next frozen adjacency is again order independent. By induction over levels the skeleton is order independent, and so are the sets $\mathrm{sep}(i,j)$ when the union over all admissible $S$ is retained. Colliders are then determined by $\mathrm{sep}$ and the skeleton, but their orientation under conflicting triples is not: this explains the order dependence of the orientation reported in \cref{sec:results} \cite{colombo2014}.
+
+\subsection{Meek rules}
+Let $X_i\to X_j$ denote a directed and $X_i - X_j$ an undirected edge, and write $i\not\sim j$ for non-adjacency. Starting from the collider-oriented pattern, Meek's rules \cite{meek1995} orient an undirected edge whenever the opposite orientation would create a new collider or a directed cycle:
+\begin{description}
+  \item[R1] If $i\to j$, $j - k$ and $i\not\sim k$, orient $j\to k$ (otherwise $i\to j\leftarrow k$ would be a new collider).
+  \item[R2] If $i\to j\to k$ and $i - k$, orient $i\to k$ (otherwise a directed cycle).
+  \item[R3] If $i - j\to l$, $i - k\to l$, $i - l$ and $j\not\sim k$, orient $i\to l$ (otherwise a new collider $j\to l\leftarrow k$ or a cycle).
+\end{description}
+In matrix form, $(\mathbf{D}^{\top}\mathbf{N})_{jk}>0$ iff some $i$ has $i\to j$ and $i\not\sim k$, which with $U_{jk}=1$ is R1. $(\mathbf{D}\mathbf{D})_{ik}>0$ iff some $j$ has $i\to j\to k$, which with $U_{ik}=1$ is R2. For R3, with $\mathrm{Pa}=\{m:D_{ml}=1\}$, $\bigl(\mathbf{U}_{\cdot \mathrm{Pa}}\mathbf{N}_{\mathrm{Pa}\mathrm{Pa}}\bigr)_{im}>0$ iff some $k\in \mathrm{Pa}$ with $U_{ik}=1$ is non-adjacent to $m\in \mathrm{Pa}$; multiplying element-wise by $U_{im}$ and summing over $m$ detects a pair $(j,k)$ satisfying the premise. Rule R4 of \cite{meek1995} is needed only when background knowledge is supplied; R1--R3 suffice for patterns obtained from data alone, and R4 is not implemented in \texttt{vectorized\_pc.py}. % src: parallel_pc_experiment/vectorized_pc.py (R1-R3 only)
+
+\subsection{Dor--Tarsi consistent-extension check}
+A partially directed graph has a DAG extension with the same skeleton and the same v-structures iff the following procedure \cite{dortarsi1992} succeeds. Repeat: find a node $x$ in the remaining graph such that (a) $x$ has no outgoing directed edge and (b) every undirected neighbour $y$ of $x$ is adjacent to every other node adjacent to $x$. Orient all undirected edges at $x$ towards $x$, remove $x$ and its edges, and continue. If no such $x$ exists while nodes remain, no consistent extension exists. This is the check implemented by the code: it scans nodes for a candidate, tests condition (a) over the directed edges and condition (b) over undirected neighbours, and removes the candidate. When the extension exists, Meek's rules applied in any order terminate at the same maximally oriented graph \cite{meek1995}; hence the simultaneous firing of R1 to R3 in a pass is valid and agrees with the reference's sequential sweep. When it does not, the final graph depends on the order in which the rules are applied, and the reference order must be replayed.
+
+
+\subsection{Correctness and cost of the vectorised Meek rules}\label{app:meekproof}
+Let $\mathbf{A}\in\{0,1\}^{p\times p}$ with $A_{ij}=1$ if an edge mark is present from $i$ towards $j$. Then $D_{ij}=A_{ij}\wedge\neg A_{ji}$ marks $i\to j$, $U_{ij}=A_{ij}\wedge A_{ji}$ marks $i-j$, and $N_{ij}=\neg(A_{ij}\vee A_{ji})$ for $i\neq j$ marks non-adjacency.
+
+\paragraph{Lemma 1 (R1, R2).}
+$(\mathbf{D}^{\top}\mathbf{N})_{jk}=\sum_i D_{ij}N_{ik}$ is positive iff some $i$ satisfies $i\to j$ and $i\not\sim k$. Hence $U_{jk}\wedge[(\mathbf{D}^{\top}\mathbf{N})_{jk}>0]$ holds iff the premise of R1 holds for some triple $(i,j,k)$, and the rule orients $j\to k$. Likewise $(\mathbf{D}\mathbf{D})_{ik}=\sum_j D_{ij}D_{jk}>0$ iff some $j$ satisfies $i\to j\to k$, so $U_{ik}\wedge[(\mathbf{D}\mathbf{D})_{ik}>0]$ is the premise of R2 and the rule orients $i\to k$. \emph{Proof.} Both statements restate the definition of the matrix product over $\{0,1\}$ entries, with the sum read as a disjunction. \hfill$\square$
+
+\paragraph{Lemma 2 (R3).}
+For a node $l$ let $\mathrm{Pa}=\{m: D_{ml}=1\}$. The premise of R3 requires $j,k\in\mathrm{Pa}$ with $j\not\sim k$ and $i-j$, $i-k$, $i-l$. For fixed $i$ and $l$ this is equivalent to $\sum_{j,k\in\mathrm{Pa}}U_{ij}N_{jk}U_{ik}>0$, which is the row sum of $(\mathbf{U}_{\cdot\mathrm{Pa}}\mathbf{N}_{\mathrm{Pa}\mathrm{Pa}})\odot\mathbf{U}_{\cdot\mathrm{Pa}}$ at row $i$. The rule orients $i\to l$ when additionally $U_{il}=1$. Only nodes $l$ with at least two directed parents can fire, which restricts the loop to those columns. \hfill$\square$
+
+\paragraph{Proposition (simultaneous firing).}
+Suppose the input pattern has a consistent DAG extension. If every rule instance of a pass is evaluated on the same matrix $\mathbf{A}$ and all resulting orientations are applied together, then (i) no pair of opposite orientations arises, and (ii) iteration to a fixed point yields the same graph as any sequential application of R1--R3.
+\emph{Proof.} Each rule orients an edge in the same direction in every DAG extension of its input that has the same skeleton and the same v-structures (soundness of the rules, \cite{meek1995}). If an extension exists, orientations $a\to b$ and $b\to a$ in one pass would both hold in that extension, which is impossible; this gives (i). The orientations of one pass are valid for the current graph and leave the set of extensions unchanged. The fixed point is the closure of the pattern under R1--R3, which is independent of the application order when an extension exists \cite{meek1995}; this gives (ii). \hfill$\square$
+
+In the code, case (i) cannot occur for an extendable pattern, and the check \texttt{new \& new.T} is retained as a guard. If the Dor--Tarsi test fails, the proposition does not apply, and the sequential sweep of the reference implementation is replayed.
+
+\paragraph{Termination and cost.}
+Every pass that changes $\mathbf{A}$ removes at least one undirected edge, so at most $|E_U|$ passes occur, where $E_U$ is the set of undirected edges after the collider step. A pass costs $O(p^3)$ for the two dense products of R1 and R2 and $O(\sum_l p\,|\mathrm{Pa}_l|^2)$ for R3. The Dor--Tarsi test, as written with explicit loops, has worst-case cost $O(p^4)$. The measured Meek time on the drum graph with $\ell_{\max}=5$ is given in \cref{tab:timing}; the reference enumeration compares pairs of list entries instead, with the step counts of \cref{fig:complexity}.

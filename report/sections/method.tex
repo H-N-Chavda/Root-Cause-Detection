@@ -1,0 +1,137 @@
+\section{Methodology}\label{sec:method}
+
+The pipeline maps cleaned refinery process data to drum-wise principal component (PC) scores, learns one causal graph on all retained scores, monitors each drum with a moving-window $T^2$ statistic, and evaluates the statistic as a flare early-warning signal. It is implemented in a single notebook (\texttt{drum\_pca\_pc/drum\_pca\_pc.ipynb}) whose data-handling steps follow a reference notebook supplied with the project. The ordering is: cleaning (Step~1), flare masking (Step~2), drum-wise PCA (Step~3), joint PC algorithm (Step~4), moving-window $T^2$ (Step~6), detection and evaluation (Step~7), root-cause ranking (Step~8) and the causation-based $T^2$ decomposition (Step~9). Steps~6--8 do not use the graph produced in Step~4; Step~9 does (\cref{sec:method:rank,sec:method:causal}).
+
+\subsection{Data description}\label{sec:method:data}
+
+The data are historian records of the HPCL refinery, stored as one Parquet file per tag, grouped in one folder per process unit, plus one folder of flare-flow tags. Every file holds a timestamp and one value column. Timestamps of all files are placed on a common one-minute grid by an outer join, so the sampling interval of the analysed series is $1$~min.% src: drum_pca_pc.ipynb:6 (load_parquet_folder, freq="1min")
+ The first $58\,677$ grid rows of every folder are discarded.% src: drum_pca_pc.ipynb:2 (SKIP_ROWS)
+ Raw files are only read; no source data are modified.
+
+Process tags are assigned to drums by a grouping table kept in the repository. It contains 13 units and 301 drums, with 474 process tags in total.% src: unit_drum_grouping/unit_drums.json, drum_tags.json (counts)
+ The units are SEU1, SEU2, SEU3, DIU, ISOM, ISOM\_3, PDA, LOUP, PG, DHT, CCR, DAK and CDU. Four folders are renamed in memory at load time (ISOM\_2 to LPG, ISOM\_4 to DHT, NSU\_NHT\_CCR to CCR, APS\_NVPS\_LEU to CDU).% src: drum_pca_pc.ipynb:2 (UNIT_RENAME)
+ The grouping table carries no control-valve tags, so only process tags are used. Tag-level engineering units are not recorded in the notebook or the grouping files. A process tag is identified in the pipeline as \texttt{UNIT::tag}.
+
+The flare record is a single refinery-wide flow, built as in the reference notebook from five flare-header tags:
+\begin{equation}\label{eq:flareflow}
+F = \frac{f_{1}}{1000} + \frac{f_{2}}{1000} - \frac{f_{3}}{1000},
+\end{equation}
+where $f_1$ is the flow tag 509fi5201, $f_2$ is the sum of the tags LRflare, LREflare and 99fi4601, and $f_3$ is the corrected term $(\text{44ft2505}\times\text{509mw5101}/22.414)$.% src: drum_pca_pc.ipynb:4,7 (Flare_Flowrate)
+ The flow $F$ is expressed in MT/h. Nothing in the files links a flare to a particular unit, so every flare mask is applied to all units.
+
+\subsection{Cleaning and screening}\label{sec:method:clean}
+
+Cleaning is applied once to the global frame of all process tags. A tag is removed if (i) more than $10\,\%$ of its values are missing,% src: drum_pca_pc.ipynb:2 (MAX_MISSING_PCT)
+ (ii) its standard deviation is zero, (iii) the standard deviation of its first difference is at most $10^{-10}$ (constant slope),% src: drum_pca_pc.ipynb:2 (SLOPE_STD_THRESHOLD)
+ or (iv) it contains a negative value. Remaining gaps are filled by linear interpolation in both directions, followed by forward and backward fill. The flare tags use a missing-value limit of $50\,\%$.% src: drum_pca_pc.ipynb:2 (FLARE_MAX_MISSING_PCT)
+
+A second screening pass removes a tag if more than $5\,\%$ of its values are missing, if its standard deviation is at most $10^{-3}$ or it takes a single value, if more than $99.9\,\%$ of its successive differences are zero (flat tag), or if its series is byte-identical to that of an earlier tag.% src: drum_pca_pc.ipynb:2 (SCREEN_MIN_STD, SCREEN_MAX_MISSING, SCREEN_MAX_FLAT), :7
+ Rows with any remaining missing value are dropped, which leaves the matrix $\mathbf{X}\in\mathbb{R}^{N_{1}\times p}$ of $N_{1}$ one-minute samples and $p$ tags used below. The numbers of tags and rows retained at each stage are reported in \cref{sec:results}.
+
+\subsection{Flare events, masking and pre-flare window}\label{sec:method:mask}
+
+A flare event is a maximal run of consecutive grid samples with $F\ge 1.5$~MT/h that lasts at least $30$~min. Runs are not merged across dips (merge gap $0$~min), and a missing timestamp ends a run.% src: drum_pca_pc.ipynb:2 (THRESHOLD, MIN_DURATION_MIN, MERGE_GAP_MIN), :9 (label_flare_events)
+ For event $e$ with start $s_e$ and end $u_e$, a process sample at time $t$ is flagged as flare if $t\in[s_e,u_e]$ and as pre-flare if $t\in[s_e-60\,\text{min},\,s_e)$.% src: drum_pca_pc.ipynb:2 (FLARE_PRE_WINDOW_MIN), :9
+ Both sets are removed from the data used for fitting. The remaining samples, with their original timestamps, form the normal-operation set $\mathcal{N}$. Only events that overlap the cleaned process record enter the evaluation.
+
+\subsection{Drum-wise principal component analysis}\label{sec:method:pca}
+
+For each drum, the tags that survived cleaning are retained if their standard deviation on $\mathcal{N}$ exceeds $10^{-4}$.% src: drum_pca_pc.ipynb:2 (STD_FLOOR)
+ Let $d$ have $m_d$ retained tags. Each tag $X_i$ is standardised with its mean and standard deviation on $\mathcal{N}$, the standard deviation being floored at $0.1$ times its value on the whole cleaned record:% src: drum_pca_pc.ipynb:2 (SD_REL_MIN), :11
+\begin{equation}\label{eq:zscore}
+u_i(t) = \frac{X_i(t)-\mu_i}{\sigma_i}.
+\end{equation}
+Let $\mathbf{C}_d$ be the sample covariance matrix of the standardised block, with eigenvalues $\lambda_1\ge\dots\ge\lambda_{m_d}\ge 0$ and unit eigenvectors forming the columns of the loading matrix $\mathbf{P}$ with entries $P_{ij}$. The number of retained PCs $k$ is the smallest value for which
+\begin{equation}\label{eq:varTarget}
+\frac{\sum_{j=1}^{k}\lambda_j}{\sum_{j=1}^{m_d}\lambda_j}\ \ge\ 0.80 ,
+\end{equation}
+and the retained loadings are the first $k$ columns of $\mathbf{P}$.% src: drum_pca_pc.ipynb:2 (PCA_VARIANCE_THRESHOLD), :11 (pca_block)
+ A drum with one tag keeps that tag as its only PC, and a drum with no usable tag is skipped. The score of PC $j$ at time $t$ is
+\begin{equation}\label{eq:scores}
+t_j(t) = \sum_{i=1}^{m_d} u_i(t)\,P_{ij},
+\end{equation}
+and its mean $\mu_{y,j}$ and variance $s_j^{2}$ on $\mathcal{N}$ are stored with the model. Models are fitted on $\mathcal{N}$ only and then applied to all timestamps.
+
+\subsection{Joint PC algorithm on drum principal components}\label{sec:method:pc}
+
+The PC algorithm (\cref{sec:algorithms}) is run once on the scores of all drums side by side, so that nodes are PCs named \texttt{drum\_PC}$j$. A separate run per drum is not informative: the scores of one drum are uncorrelated by construction on the rows used to fit the PCA (approximately so on the subsample), so every within-drum test accepts independence and the graph is empty. A joint run can instead produce edges between PCs of different drums and units.
+
+The input matrix uses every tenth row of $\mathcal{N}$.% src: drum_pca_pc.ipynb:2 (PC_ROW_STEP)
+ The standardised score columns are then filtered in three steps before the independence tests, so that the correlation matrix can be inverted. A constant column is removed. Of two columns with $|r|\ge 0.999$, the later one is removed.% src: drum_pca_pc.ipynb:2 (COLLINEAR_R), :13 (drop_dependent_nodes)
+ Finally, the column with the largest weight in the eigenvector of the smallest eigenvalue is removed repeatedly until the smallest eigenvalue of the correlation matrix is at least $10^{-6}$.% src: drum_pca_pc.ipynb:2 (EIG_MIN), :13
+ The surviving columns are the $p$ nodes of $\mathcal{G}$ in the PC step.
+
+Conditional independence is tested with the Fisher-$z$ statistic on the partial correlation $\rho_{ij\cdot S}$,
+\begin{gather}\label{eq:fisherz}
+z_{ij\cdot S} = \tfrac{1}{2}\ln\frac{1+\rho_{ij\cdot S}}{1-\rho_{ij\cdot S}},\\
+\sqrt{N-|S|-3}\,\lvert z_{ij\cdot S}\rvert > \Phi^{-1}\!\left(1-\tfrac{\alpha}{2}\right)\\ \Rightarrow\ \text{dependent},
+\end{gather}
+with $N$ rows entering the test, conditioning set $S$ and significance level $\alpha=0.01$.% src: drum_pca_pc.ipynb:2 (PC_ALPHA)
+ The skeleton search is order-independent (stable PC, \cite{colombo2014}); v-structures are oriented with the ``keep existing'' priority rule, and Meek rules 1--3 are then applied \cite{meek1995}.% src: drum_pca_pc.ipynb:12 (markdown)
+ The result is a CPDAG over the PC nodes.
+
+The implementation was changed during the project. The first version ran a purpose-written routine (\texttt{pc\_fast.py}) that supports conditioning sets of at most one variable and gave the same skeleton, separating sets and orientation as the \texttt{causal-learn} implementation \cite{zheng2024causallearn} in a comparison run by the authors on the laboratory computer (no log of that run is kept in the repository). The final notebook calls a vectorised, multi-threaded implementation (\texttt{parallel\_pc\_experiment/vectorized\_pc.py}) with maximum conditioning-set size $\ell_{\max}=5$ and Meek rules run to convergence.% src: drum_pca_pc.ipynb:15 (MAX_L = 5)
+ Related parallel designs are discussed in \cite{le2016parallel}. The configuration cell still defines \texttt{PC\_MAX\_K}~$=1$ and the markdown text of Step~4 states a depth of at most one; the cell that runs the algorithm overrides this value with $\ell_{\max}=5$ before the graph is saved. The depth that was actually reached is read from the saved graph file and reported in \cref{sec:results}. 
+
+\subsection{Moving-window $T^2$ statistic}\label{sec:method:t2}
+
+For drum $d$ with $k$ retained PCs, the per-sample statistic is the sum of squared standardised scores,
+\begin{equation}\label{eq:t2}
+T^2(t)=\sum_{j=1}^{k}\frac{\bigl(t_j(t)-\mu_{y,j}\bigr)^2}{s_j^{2}} .
+\end{equation}
+To reduce the effect of single-sample noise, the scores are averaged over a trailing window of $w$ consecutive samples that ends at $t$ and uses no future data,
+\begin{equation}\label{eq:window}
+\bar t_j(t)=\frac{1}{w}\sum_{r=0}^{w-1}t_j(t-r),\qquad
+T^2_w(t)=\sum_{j=1}^{k}\frac{\bigl(\bar t_j(t)-\mu_{y,j}\bigr)^2}{s_j^{2}} .
+\end{equation}
+The default is $w=2$.% src: drum_pca_pc.ipynb:2 (T2_WINDOW_SIZE)
+ The first $w-1$ samples, and every window that spans a timestamp step larger than twice the median sampling step, are set to missing.% src: drum_pca_pc.ipynb:2 (MAX_GAP_FACTOR), :20 (compute_gap_cross)
+ The window average in \cref{eq:window} is not rescaled by $\sqrt{w}$, so the variance of $\bar t_j$ under normal operation is smaller than $s_j^2$ for $w>1$. The derivation is given in \cref{app:pipeline}. For $w=1$ the expression reduces to \cref{eq:t2}; in the notebook this case is checked to equal the sum of the slow and fast statistics of the reference notebook. The statistic is computed on all timestamps, including flare and pre-flare rows, so that its behaviour before a flare can be inspected. The statistic of Hotelling \cite{hotelling1947} is used here in the PC-score form, in which the covariance of the scores is diagonal.
+
+\subsection{Alarm thresholds}\label{sec:method:thr}
+
+Each drum receives its own threshold $\tau_d$. The default is empirical: $\tau_d$ is the $99$th percentile of the finite values of $T^2_w$ on $\mathcal{N}$,% src: drum_pca_pc.ipynb:2 (T2_THRESHOLD_METHOD, T2_THRESHOLD_PERCENTILE)
+\begin{equation}\label{eq:thr-emp}
+\tau_d=\text{Perc}_{99}\bigl\{T^2_w(t): t\in\mathcal{N}\bigr\}.
+\end{equation}
+Two parametric alternatives are implemented and stored beside it. With $\gamma = 1-0.99$ (the alarm level, distinct from the test level $\alpha$ of the Fisher-$z$ test), $n$ the number of normal rows and $k$ the number of PCs, the $F$-based limit is
+\begin{equation}\label{eq:thr-F}
+\tau_d^{F}=\frac{k\,(n^{2}-1)}{n\,(n-k)}\,F_{1-\gamma;\,k,\,n-k},
+\end{equation}
+and the chi-square limit is $\tau_d^{\chi}=\chi^2_{1-\gamma;\,k}$. The empirical choice avoids the normality assumption behind both limits and, for $w>1$, avoids the variance mismatch noted above. The derivation of the limits and of the effect of the window is given in \cref{app:pipeline}. By construction, about $1\,\%$ of normal samples of each drum exceed $\tau_d$.
+
+\subsection{Detection and evaluation}\label{sec:method:eval}
+
+A drum signals before flare $e$ if $T^2_w>\tau_d$ on at least one sample (minimum run length $1$) inside the pre-flare window $[s_e-60\,\text{min},\,s_e)$, excluding samples inside an earlier flare.% src: drum_pca_pc.ipynb:2 (MIN_EXCEED_SAMPLES, EXCLUDE_FLARE_FROM_PRE_WINDOW, FLARE_PRE_WINDOW_MIN), :24 (detect_drum_flares)
+ The plant-level detector declares flare $e$ detected if at least one drum signals.% src: drum_pca_pc.ipynb:2 (MIN_DRUMS_SIGNALING)
+ The same rule is applied per drum and per unit (a unit signals if any of its drums does). An optional mean-shift test is implemented but disabled.
+
+The confusion matrix is defined as follows.
+\begin{itemize}
+\item \textbf{TP}: a flare that is detected. \textbf{FN}: a flare with no signal in its pre-flare window. The recall is $\mathrm{TP}/(\mathrm{TP}+\mathrm{FN})$.
+\item \textbf{FP}: an alarm episode on samples of $\mathcal{N}$. Alarm samples separated by fewer than $5$ non-alarm minutes, and not separated by a gap in the record, belong to one episode.% src: drum_pca_pc.ipynb:2 (ALARM_MERGE_MIN), :24 (merge_fp_episodes)
+\item \textbf{TN}: a non-overlapping $60$-minute window inside a contiguous stretch of $\mathcal{N}$, counted if it contains no alarm sample.
+\end{itemize}
+FP is therefore counted in episodes and TN in windows, so the two units differ and the usual false-positive rate $\mathrm{FP}/(\mathrm{FP}+\mathrm{TN})$ mixes them. Precision, F1 and this rate are still reported, as are the number of false-alarm episodes per normal day and the lead time, the time from the first exceeding sample to $s_e$. For an interpretable baseline, the alarm rate on normal windows is defined as
+\begin{equation}\label{eq:alarmrate}
+a = 1-\frac{\mathrm{TN}}{N_{\text{win}}},
+\end{equation}
+where $N_{\text{win}}$ is the number of normal $60$-minute windows. It is the fraction of normal windows with at least one alarm sample, which is the probability that the same detection rule fires on a window known to precede no flare. The recall on pre-flare windows is compared with $a$: a recall close to $a$ indicates that detection is no better than chance alarms, whereas a recall well above $a$ indicates information in the pre-flare window.
+
+\subsection{Sensitivity analysis}\label{sec:method:sens}
+
+The evaluation is repeated over a grid of window lengths $w\in\{1,2,3,5\}$ and threshold percentiles $\{95, 97.5, 99, 99.5\}$.% src: drum_pca_pc.ipynb:2 (SENSITIVITY_WINDOWS, SENSITIVITY_PERCENTILES)
+ For each pair, the drum statistics are recomputed with the new $w$, thresholds are recomputed on $\mathcal{N}$ with the new percentile, and the plant-level confusion matrix is recomputed. Raising the percentile lowers the alarm rate and, in general, the recall. A longer window smooths the score but shortens the usable record at gaps.
+
+\subsection{Root-cause ranking}\label{sec:method:rank}
+
+For every flare, drums are ranked by the maximum of $T^2_w/\tau_d$ over the pre-flare window, with the mean of the same ratio as tie-breaker. The top three drums are kept.% src: drum_pca_pc.ipynb:2 (TOP_K_DRUMS), :27
+ Within each of them the three tags with the largest contribution are reported.% src: drum_pca_pc.ipynb:2 (TOP_K_TAGS), :27
+
+The tag contribution is a heuristic. The $T^2$ of PC $j$ is shared among tags in proportion to $\lvert \bar u_i P_{ij}\rvert$, normalised over the tags of the drum for that PC, where $\bar u_i$ is the window-averaged standardised value. Summing over PCs gives a non-negative tag contribution whose sum over tags equals $T^2_w$; the contributions are averaged over the pre-flare samples and expressed as a percentage of the drum total. The formula is given in \cref{app:pipeline}.
+
+This ranking does not use the causal graph $\mathcal{G}$. It is a projection-share attribution on the PCA loadings only, not the causation-based decomposition of Li, Jin and Shi \cite{li2008t2}. Steps~6--8 (the $T^2$ computation, detection and ranking) are independent of Step~4.
+
+\subsection{Causation-based $T^2$ decomposition}\label{sec:method:causal}
+
+Step~9 applies the decomposition of Li, Jin and Shi \cite{li2008t2} to the graph (code: \texttt{drum\_pca\_pc/causal\_t2.py}, ported from the earlier unit-level version). (i) The CPDAG is made a DAG with the Dor--Tarsi procedure; where no consistent extension exists, the best sink is forced, and where a directed cycle remains the node with fewest outgoing edges is removed and its edges reversed. (ii) With $\mathbf{R}$ the normal-operation correlation matrix of the standardised moving-window drum-PC scores $Z_j$, each node is regressed on its DAG parents $P$: $\beta_j=\mathbf{R}_{PP}^{-1}\mathbf{R}_{Pj}$, $\sigma^2_{j\cdot P}=1-\beta_j^{\top}\mathbf{R}_{Pj}$. (iii) The causal term is $T_{j\cdot P}(t)=\bigl(Z_j(t)-\sum_k\beta_{jk}Z_{p_k}(t)\bigr)/\sigma_{j\cdot P}$, the movement of PC $j$ beyond what its parents explain. (iv) Each node gets an empirical 99th-percentile limit of $T_{j\cdot P}^2$ on normal rows, the same rule as for the drum $T^2$. (v) For each flare the nodes are ranked by the maximum of $T_{j\cdot P}^2/\text{limit}_j$ over the pre-flare window, and the top three are kept. The paper's $F$-based limit was not used, because with 310\,438 normal rows and 254 nodes it alarms almost continuously (week-10 experience).

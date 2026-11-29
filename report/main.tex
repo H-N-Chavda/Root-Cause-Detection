@@ -1,0 +1,80 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{cleveref}
+\graphicspath{{figs/}}
+\setstretch{1.05}
+\setlength{\columnsep}{0.8cm}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+\begin{document}
+% ---------- Front matter ----------
+\pagenumbering{roman}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1cm}
+{\Large\scshape Indian Institute of Technology Bombay\par}
+\vspace{0.3cm}
+{\large Department of Chemical Engineering\par}
+\vspace{1.5cm}
+\rule{\textwidth}{0.8pt}\\[0.6cm]
+{\LARGE\bfseries Causal Discovery for Flaring Root-Cause Attribution\\[4pt] in Refinery Process Data\par}
+\vspace{0.4cm}
+\rule{\textwidth}{0.8pt}\\[1.2cm]
+{\large B.Tech Technical Project Report\par}
+\vspace{2cm}
+{\large Submitted by\par}
+\vspace{0.3cm}
+{\Large\bfseries Gyanendra\quad Harsh Chavda\par}
+\vspace{1.5cm}
+{\large Under the guidance of\par}
+\vspace{0.3cm}
+{\Large\bfseries Mani Bhushan\quad Brijesh Kumar\par}
+\vfill
+{\large Department of Chemical Engineering\\ Indian Institute of Technology Bombay\par}
+\vspace{0.5cm}
+{\large \today\par}
+\end{titlepage}
+
+\pagestyle{plain}
+\tableofcontents
+\clearpage
+
+% ---------- Main report ----------
+\pagenumbering{arabic}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Causal Discovery for Flaring Root-Cause Attribution}
+\fancyhead[R]{\small B.Tech Project Report}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\twocolumn
+\input{sections/abstract}
+\input{sections/intro}
+\input{sections/background}
+\input{sections/method}
+\input{sections/algorithms}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\onecolumn
+\appendix
+\input{sections/app_pipeline}
+\input{sections/app_algorithms}
+\end{document}

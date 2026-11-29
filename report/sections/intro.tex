@@ -1,0 +1,39 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{Problem Statement}
+Flaring is the controlled combustion of surplus or off-specification hydrocarbon gas in a flare stack. In a refinery it acts as a safety valve for the process units: when a pressure-relief or blow-down event routes gas to the flare header, the flow to the stack rises above its normal near-zero level. Sustained flaring wastes feedstock, emits combustion products and is visible to regulators and the public, so each event is investigated. Such an investigation relies on engineers inspecting the historian trends of a suspect unit to establish which equipment first departed from normal operation.
+
+A plant historian stores hundreds of process tags across the refinery units, sampled at a fixed interval over long periods of operation. Process units are connected by material and energy flows, so a disturbance that originates in one vessel propagates to its neighbours with delays that depend on holdup, transport time and control action. The historian therefore holds, in principle, the evidence needed to say where a flare started. The difficulty is that this evidence is a large set of strongly autocorrelated, mutually dependent time series, and that the flowsheet does not by itself indicate which of the many connected vessels was the origin.
+
+The problem addressed in this report is root-cause attribution for flaring events from historian data of a refinery operated by HPCL. Given a set of flare events and the process tags of the units that feed the flare header, the task is to rank the process vessels (drums) by the evidence that they deviated from normal operation before each event, and, where possible, to indicate which tags within a drum contributed to that deviation.
+
+Causal discovery is the natural family of tools to bring to this problem. A causal graph over process variables would describe which variables influence which others, and a disturbance score computed on such a graph could in principle be traced upstream to the variables from which it originates. The report examines how far constraint-based causal discovery can be taken on plant data of this size and character, and which part of the resulting analysis is actually needed to produce a root-cause ranking.
+
+\subsection{Objectives}
+The objectives of the work are the following.
+\begin{enumerate}
+  \item To review candidate causal discovery methods (PC, PCMCI+, VAR-LiNGAM and lag-specific transfer entropy) and to identify which of their assumptions are violated by process data.
+  \item To construct a drum-wise representation of the HPCL data in which each process vessel is summarised by a small number of principal components, so that variables from all vessels can be analysed jointly.
+  \item To estimate a causal skeleton and orientation over the principal components of all drums with the PC-stable algorithm, and to make that computation tractable at this scale.
+  \item To monitor each drum with a moving-window Hotelling $T^2$ statistic fitted on normal operation, to detect flare-related deviations in the interval preceding each event, and to evaluate the detection against the recorded flare events.
+  \item To produce, for every flare, a ranked list of candidate root-cause drums and tags, and to document which assumptions and limitations qualify that ranking.
+\end{enumerate}
+
+\subsection{Contributions}
+The work contributes the following, in decreasing order of generality of the claim.
+\begin{enumerate}
+  \item A vectorised implementation of PC-stable with Fisher-$z$ tests that reproduces the \texttt{causal-learn} result exactly on 21 of 21 synthetic comparisons (\cref{sec:algorithms}). Levels $0$ and $1$ are matrix operations, deeper levels use an edge-parallel kernel with an exact re-test near the decision threshold, and the Meek rules R1--R3 are applied as boolean matrix products when a consistent DAG extension exists, with a fallback to the sequential order of the reference implementation otherwise. This formulation is stated in \cref{sec:algorithms} and derived in \cref{app:algorithms}.
+  \item A drum-wise representation of the plant data, in which each drum is reduced by PCA and a single PC graph is learned over the retained components of all drums (\cref{sec:method}).
+  \item A quantitative evaluation of moving-window $T^2$ detection against flare records, including chance baselines for the alarm rate, the lead time and the ranking (\cref{sec:results}), which shows that the detector is only weakly informative.
+\end{enumerate}
+The novelty of the first item is limited to the implementation. The Meek rules, the Dor--Tarsi test and PC-stable are established \cite{meek1995,dortarsi1992,colombo2014}, and GPU implementations of the PC skeleton search exist \cite{zarebavani2020cupc}. In a limited search of the documentation of \texttt{pcalg}, \texttt{tpc}, \texttt{causal-learn} and of the descriptions of \texttt{cuPC} and \texttt{gpuCSL}, no matrix formulation of the Meek rules was found, but this is not a systematic survey and priority is not claimed.
+
+
+\subsection{Scope}
+The study uses historian data of the HPCL refinery processed by drum-wise principal component analysis (PCA), with flare events defined by a flow threshold sustained for a minimum duration. The graph-learning component is the PC-stable algorithm with a Fisher-$z$ conditional-independence test, applied once to the retained principal components of all drums together. The monitoring component is a moving-window $T^2$ statistic computed per drum, with limits taken from normal-operation data.
+
+Three boundaries should be stated at the outset. First, PCMCI+, VAR-LiNGAM and lag-specific transfer entropy were considered in earlier stages of the project; they do not form part of the final pipeline, and their role in this report is to explain how the final design was reached. Second, two root-cause rankings are produced: a loading-based ranking from the drum $T^2$ statistics alone, which does not use the estimated PC graph, and a causation-based $T^2$ decomposition over the graph (Step~9 of the notebook), which does. Third, the plant has no recorded ground-truth root cause for individual flares, so the evaluation measures flare detection against recorded events and cannot certify that a ranked drum is the true origin.
+No independent plant knowledge (for example incident reports) is available in the repository against which the ranked drums can be checked.
+
+\subsection{Report Organisation}
+Section~\ref{sec:background} introduces the theory of constraint-based causal discovery, the PC and PC-stable algorithms, the alternative methods considered, and the $T^2$ and PCA monitoring tools, and states which of them entered the final pipeline. Section~\ref{sec:method} describes the data, the flare definition, the drum-wise PCA, the PC-stable step, the moving-window $T^2$ computation, the detection criterion and the root-cause ranking. Section~\ref{sec:algorithms} describes the implementation of the PC computation, including the vectorised formulation developed because the reference implementation did not complete on the full graph, and its equivalence tests. Section~\ref{sec:results} presents the timing and equivalence outcomes, the detection results and the root-cause rankings. Section~\ref{sec:discussion} discusses the limitations, in particular autocorrelation, the order dependence of edge orientation and the absence of ground truth. Section~\ref{sec:conclusion} summarises the findings and outlines further work. Appendix~\ref{app:pipeline} documents the pipeline configuration and outputs, and Appendix~\ref{app:algorithms} gives the algorithmic details of the PC implementation.

@@ -1,0 +1,48 @@
+\section{Pipeline derivations}\label{app:pipeline}
+
+This appendix gives the derivations behind the statistics of \cref{sec:method}.
+
+\subsection{$T^2$ as a sum of squared standardised scores}\label{app:pipeline:t2}
+
+Let $\mathbf{u}\in\mathbb{R}^{m}$ be the standardised tag vector of a drum with mean zero and covariance $\mathbf{C}$ on normal operation, with eigendecomposition $\mathbf{C}=\mathbf{P}_{\text{full}}\boldsymbol{\Lambda}\mathbf{P}_{\text{full}}^{\top}$. Hotelling's statistic restricted to the $k$ retained components is
+\begin{equation}\label{eq:app:t2}
+T^2=\mathbf{t}^{\top}\boldsymbol{\Lambda}_k^{-1}\mathbf{t}
+=\sum_{j=1}^{k}\frac{t_j^{2}}{\lambda_j},\qquad \mathbf{t}=\mathbf{P}^{\top}\mathbf{u},
+\end{equation}
+because the scores are uncorrelated with $\mathrm{Var}(t_j)=\lambda_j$. The pipeline uses the sample variance $s_j^2$ of the scores on the normal set in place of $\lambda_j$ and subtracts the score mean $\mu_{y,j}$; the two agree up to the covariance estimate, which is computed on the same rows. Hence \cref{eq:t2} is the sum of $k$ squared standardised scores. Each term $T^2_j=(t_j-\mu_{y,j})^2/s_j^2$ is stored as the individual $T^2$ of PC $j$.
+
+\subsection{Window averaging}\label{app:pipeline:window}
+
+For a trailing window of length $w$, the averaged score is $\bar t_j=w^{-1}\sum_{r=0}^{w-1}t_j(t-r)$. If successive scores had common variance $s_j^2$ and autocorrelation $\rho_{h}$ at lag $h$, then
+\begin{equation}\label{eq:app:varwin}
+\mathrm{Var}(\bar t_j)=\frac{s_j^{2}}{w}\Bigl[1+2\sum_{h=1}^{w-1}\Bigl(1-\frac{h}{w}\Bigr)\rho_h\Bigr].
+\end{equation}
+For independent samples ($\rho_h=0$) the variance falls to $s_j^2/w$; for fully correlated samples it stays at $s_j^2$. Process data at one-minute spacing are strongly autocorrelated, so the factor lies between $1/w$ and $1$ and is not known without estimating $\rho_h$. The implementation divides by $s_j^2$ (the single-sample variance), not by the variance in \cref{eq:app:varwin}. As a consequence $T^2_w$ is not a calibrated chi-square variable for $w>1$, and its distribution under normal operation is obtained empirically. This is one reason the empirical threshold of \cref{eq:thr-emp} is the default. Rescaling by $\sqrt{w}$ would give exact calibration only for independent samples. The lag-1 autocorrelation of the window-averaged $T^2$ series has a median of 0.9998 over the drums (\cref{sec:baselines}), so the window average with $w=2$ reduces the variance of the series very little.
+
+\subsection{Empirical, chi-square and $F$ limits}\label{app:pipeline:limits}
+
+If $\mathbf{t}\sim\mathcal{N}(\boldsymbol\mu,\boldsymbol\Lambda_k)$ with known parameters, then $T^2\sim\chi^2_k$, and the limit at level $\gamma$ is $\chi^2_{1-\gamma;k}$. When mean and covariance are estimated from $n$ independent normal samples and a new observation is scored, the statistic follows a scaled $F$ distribution,
+\begin{equation}\label{eq:app:F}
+T^2\ \sim\ \frac{k\,(n^{2}-1)}{n\,(n-k)}\,F_{k,\,n-k},
+\end{equation}
+which gives \cref{eq:thr-F}. For large $n$ this tends to the chi-square limit, and in the present data $n$ is of the order of hundreds of thousands of rows, so the two limits are expected to differ little. 
+Both limits assume independent, normally distributed scores. Process data violate both assumptions, through autocorrelation, heavy tails and regime changes, and the window average adds the mismatch of \cref{eq:app:varwin}. The empirical limit sets $\tau_d$ to the $(1-\gamma)$ quantile of the observed $T^2_w$ on $\mathcal{N}$, so that the in-sample exceedance rate is $\gamma$ by construction, regardless of distribution. Its cost is that the in-sample rate is not a guarantee out of sample, and that for $\gamma$ small relative to the effective number of independent samples the quantile is noisy. Since normal samples are autocorrelated, the exceedances occur in runs, which motivates counting false alarms in episodes (\cref{sec:method:eval}).
+
+\subsection{Tag contributions as implemented}\label{app:pipeline:contrib}
+
+For one drum, let $\bar u_i(t)$ be the window-averaged standardised value of tag $i$ (the same window as \cref{eq:window}, applied to $u_i$ instead of $t_j$). Because scores are linear in the standardised values, $\bar t_j=\sum_i \bar u_i P_{ij}$. The implementation defines the share of tag $i$ in PC $j$ at time $t$ as
+\begin{equation}\label{eq:app:share}
+\pi_{ij}(t)=\frac{\lvert \bar u_i(t)\,P_{ij}\rvert}{\sum_{i'}\lvert \bar u_{i'}(t)\,P_{i'j}\rvert},
+\end{equation}
+and falls back to $P_{ij}^{2}$ when the denominator is below $10^{-12}$. The contribution of tag $i$ to $T^2_w(t)$ is
+\begin{equation}\label{eq:app:contrib}
+c_i(t)=\sum_{j=1}^{k}T^2_j(t)\,\pi_{ij}(t),\qquad \sum_i c_i(t)=T^2_w(t),
+\end{equation}
+since each $\pi_{\cdot j}$ sums to one over tags. For a flare, $c_i$ is averaged over the valid samples of the pre-flare window,
+\begin{equation}
+\bar c_i=\frac{1}{|\mathcal{W}_e|}\sum_{t\in\mathcal{W}_e}c_i(t),\qquad
+\text{share}_i=100\,\frac{\bar c_i}{\sum_{i'}\bar c_{i'}},
+\end{equation}
+where $\mathcal{W}_e$ is the set of samples with finite window statistics, and tags are ranked by $\bar c_i$.
+
+The share in \cref{eq:app:share} uses absolute values, not signed products, so it ignores the cancellation that occurs inside a score when terms $\bar u_iP_{ij}$ have opposite signs. A tag whose term is large but is cancelled by another contributes to $c_i$ although it contributes nothing net to $\bar t_j$. The measure is therefore a heuristic projection share. It differs from the causation-based decomposition of Li, Jin and Shi \cite{li2008t2}, in which the statistic is split along the directed edges of a causal graph into terms conditioned on parent variables. No graph enters \cref{eq:app:contrib}.

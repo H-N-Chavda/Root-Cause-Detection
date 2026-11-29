@@ -1,0 +1,191 @@
+\section{Causal discovery algorithms}\label{sec:algorithms}
+
+This section specifies the constraint-based procedures used to build the drum-level graph of \cref{sec:method}: the PC-stable skeleton search, its parallel formulation, and the vectorised orientation phase. Throughout, $N$ denotes the number of samples, $p$ the number of variables (nodes), $X_i$ the $i$-th variable, $\mathcal{G}$ the graph under construction, $\alpha$ the significance level, $\ell$ the depth (size of the conditioning set), $S$ a conditioning set, and $\mathrm{adj}(i)$ the neighbours of $i$ in the current graph. $\rho_{ij\cdot S}$ is the partial correlation of $X_i$ and $X_j$ given $X_S$ and $z$ its Fisher transform. $\mathbf{R}$ is the sample correlation matrix, $\mathbf{A}$ the boolean adjacency matrix, $\mathbf{D}$ the matrix of directed edges ($D_{ij}=1$ iff $i\to j$) and $\mathbf{U}$ the matrix of undirected edges. The derivations of the formulas quoted here are collected in \cref{app:algorithms}.
+
+\subsection{Conditional independence test}
+
+All tests are Fisher-$z$ tests of vanishing partial correlation. For a conditioning set of size $\ell=|S|$ the statistic is $z=\tfrac12\ln\frac{1+\rho_{ij\cdot S}}{1-\rho_{ij\cdot S}}$, which is approximately normal with variance $1/(N-\ell-3)$ under independence. The hypothesis $X_i\perp X_j\mid X_S$ is retained when the two-sided $p$-value exceeds $\alpha$. This is equivalent to a threshold on the partial correlation itself,
+\begin{equation}
+  |\rho_{ij\cdot S}| < c_\ell = \tanh\!\left(\frac{z_{1-\alpha/2}}{\sqrt{N-\ell-3}}\right),
+  \label{eq:tau}
+\end{equation}
+so that $c_\ell$ depends on the depth only, not on the pair or the set (\cref{app:algorithms}). The threshold is computed once per level, and partial correlations are obtained from $\mathbf{R}$ without access to the raw data after the first stage. The reference tests are those of the causal-learn package \cite{zheng2024causallearn}.
+
+\subsection{PC-stable skeleton}
+
+The PC algorithm \cite{spirtes2000} starts from the complete undirected graph and removes an edge $X_i - X_j$ as soon as a set $S\subseteq\mathrm{adj}(i)\setminus\{j\}$ or $S\subseteq\mathrm{adj}(j)\setminus\{i\}$ with $|S|=\ell$ renders the pair independent. In the original formulation, deletions made while level $\ell$ is processed change the neighbour sets seen by later tests of the same level, so the result depends on the order in which variables are listed. The stable variant \cite{colombo2014} freezes the adjacency at the start of each level and applies all deletions at its end; the skeleton is then independent of the variable order (sketch in \cref{app:algorithms}). \Cref{alg:pcstable} gives the procedure as implemented, including the rule of the reference implementation to retain the union of all separating sets found at the deleting depth rather than the first one.
+
+\begin{algorithm}[t]
+\caption{PC-stable skeleton with separating-set union}\label{alg:pcstable}
+\begin{algorithmic}[1]
+\Require $\mathbf{R}$, $N$, $\alpha$, $\ell_{\max}$
+\Ensure $\mathbf{A}$, $\mathrm{sep}(i,j)$ for every deleted edge
+\State $\mathbf{A}\gets$ complete graph; $\ell\gets 0$
+\While{$\max_i |\mathrm{adj}(i)|-1>\ell$ \textbf{and} $\ell\le\ell_{\max}$}
+  \State $\mathbf{A}^{\mathrm{f}}\gets\mathbf{A}$ \Comment{adjacency frozen for the level}
+  \State $c_\ell\gets\tanh\bigl(z_{1-\alpha/2}/\sqrt{N-\ell-3}\bigr)$; $\mathcal{R}\gets\emptyset$
+  \For{each edge $\{i,j\}$ of $\mathbf{A}^{\mathrm{f}}$}
+    \State $\mathrm{sep}\gets\emptyset$; $\mathrm{found}\gets\textbf{false}$
+    \For{$(a,b)\in\{(i,j),(j,i)\}$}
+      \For{each $S\subseteq\mathrm{adj}^{\mathrm{f}}(a)\setminus\{b\}$ with $|S|=\ell$}
+        \If{$|\rho_{ij\cdot S}|<c_\ell$}
+          \State $\mathrm{found}\gets\textbf{true}$; $\mathrm{sep}\gets\mathrm{sep}\cup S$
+        \EndIf
+      \EndFor
+    \EndFor
+    \If{found} $\mathcal{R}\gets\mathcal{R}\cup\{(i,j,\mathrm{sep})\}$ \EndIf
+  \EndFor
+  \For{each $(i,j,\mathrm{sep})\in\mathcal{R}$} \Comment{deletions at the end of the level}
+    \State $A_{ij}\gets A_{ji}\gets 0$; $\mathrm{sep}(i,j)\gets\mathrm{sep}$
+  \EndFor
+  \State $\ell\gets\ell+1$
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+Let $d$ be the maximum degree at level $\ell$. Each edge requires at most $2\binom{d-1}{\ell}$ tests, each evaluated from an $(\ell+2)\times(\ell+2)$ submatrix of $\mathbf{R}$ at cost $O(\ell^3)$, so a level costs $O(|E|\,d^{\ell}\ell^{3}/\ell!)$ and the whole search is exponential in the largest depth reached. This is why the depth cap $\ell_{\max}$ is a primary cost control on dense graphs: for the drum graph, \cref{tab:depthtests} shows that the number of tests reached $4.97\times10^{7}$ at depth~2.
+
+\subsection{Parallel formulation}
+
+Freezing the adjacency makes the tests of one level mutually independent, which is the property exploited by Parallel-PC \cite{le2016parallel}: the edges are distributed over workers and a barrier at the end of the level applies the deletions. Because $c_\ell$ is a deterministic function of $\ell$, the formulation also admits a matrix form for the cheapest levels. \Cref{alg:parallel} describes the variant implemented in the repository's \texttt{vectorized\_pc.py}.
+
+\begin{algorithm}[t]
+\caption{Parallel skeleton search (levels 0 and 1 as matrix operations)}\label{alg:parallel}
+\begin{algorithmic}[1]
+\Require $\mathbf{R}$, $N$, $\alpha$, $\ell_{\max}$, tolerance $\varepsilon$
+\Ensure $\mathbf{A}$, $\mathrm{sep}$
+\State \textbf{Level 0:} $\mathbf{M}\gets|\mathbf{R}|<c_0$ on the edges of $\mathbf{A}$; delete all marked edges, $\mathrm{sep}\gets\emptyset$
+\State \textbf{Level 1:} for the frozen edge list $(I,J)$ and blocks of columns $K$:
+\State \hspace{\algorithmicindent}$\boldsymbol{\rho}\gets\dfrac{R_{IJ}-R_{IK}\odot R_{JK}}{\sqrt{(1-R_{IK}^{\odot2})(1-R_{JK}^{\odot2})}}$
+\State \hspace{\algorithmicindent}mask $k$ to $\mathrm{adj}(i)\cup\mathrm{adj}(j)\setminus\{i,j\}$; independent where $|\boldsymbol{\rho}|<c_1$
+\For{$\ell=2,3,\dots,\ell_{\max}$ while $\max\deg-1>\ell$}
+  \State $(I,J)\gets$ edges of the frozen $\mathbf{A}$
+  \State \textbf{parallel for} each edge $e$ \textbf{do} \Comment{edge-parallel kernel}
+  \State \hspace{\algorithmicindent}evaluate all $S$ with $|S|=\ell$ by $\rho_{ij\cdot S}$ from $(\mathbf{R}_{S'S'})^{-1}$, $S'=S\cup\{i,j\}$
+  \State \hspace{\algorithmicindent}flag $e$ \emph{ambiguous} if some $|\,|\rho|-c_\ell|\le\varepsilon$ or $\rho$ is non-finite
+  \State \textbf{end parallel for}
+  \For{each ambiguous edge $e$} re-test exactly with the reference formula \EndFor
+  \State apply deletions; record separating-set unions
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+Level 0 requires one comparison per edge. Level 1 uses the closed form of \cref{app:algorithms} for all (edge, $k$) pairs, so a level costs $O(|E|\,p)$ with a constant that is dominated by memory traffic; blocking over $k$ bounds the working set. At levels $\ell\ge2$ the work per edge is data dependent and irregular, hence the edge-parallel kernel, in which the partial correlation is computed from a Gauss--Jordan inverse of the $(\ell+2)\times(\ell+2)$ submatrix; no BLAS call is made inside the kernel. The fast path decides independence by comparing $|\rho|$ with $c_\ell$ in floating point. Any test with $\bigl||\rho|-c_\ell\bigr|\le\varepsilon$, a non-finite value, or $|\rho|$ numerically equal to one is repeated with the reference formula (same submatrix order, inversion and normal-distribution routine). The tolerance is $\varepsilon=10^{-7}$ in the code; the purpose is that floating-point noise cannot reverse a decision relative to the reference.
+
+\subsection{Orientation: colliders and vectorised Meek rules}
+
+After the skeleton, unshielded triples $X_i - X_k - X_j$ ($i,j$ non-adjacent) are oriented as colliders $X_i\to X_k\leftarrow X_j$ when $k\notin\mathrm{sep}(i,j)$ \cite{spirtes2000}, with the priority rule of the reference that an existing orientation of $k\to i$ or $k\to j$ is not overwritten. The repository replicates the order in which causal-learn visits triples, because the result is order dependent under sampling error. The remaining undirected edges are then oriented by Meek's rules \cite{meek1995}, stated in \cref{app:algorithms}. With $\mathbf{N}$ the non-adjacency matrix ($N_{ij}=1$ iff $i\ne j$ and $i,j$ non-adjacent), rules 1 to 3 become boolean matrix products:
+\begin{align}
+  \text{R1:}&\quad \mathbf{U}\wedge\bigl(\mathbf{D}^{\!\top}\mathbf{N}>0\bigr)\ \text{orients } j\to k, \label{eq:r1}\\
+  \text{R2:}&\quad \mathbf{U}\wedge\bigl(\mathbf{D}\mathbf{D}>0\bigr)\ \text{orients } i\to k, \label{eq:r2}\\
+  \text{R3:}&\quad (\mathbf{U}_{\cdot \mathrm{Pa}}\mathbf{N}_{\mathrm{Pa}\mathrm{Pa}})\odot\mathbf{U}_{\cdot \mathrm{Pa}}\\ &\qquad \text{summed over } \mathrm{Pa}=\mathrm{pa}_{\mathbf{D}}(l)\ \text{orients } i\to l. \label{eq:r3}
+\end{align}
+R1 and R2 are single products of $p\times p$ matrices. R3 needs, for each node $l$ with at least two directed parents, a product restricted to the parents $\mathrm{Pa}$ of $l$. This replaces the enumeration of kites by a computation whose cost is at most $O(p^3)$ per pass. All rules are fired simultaneously within a pass and the pass repeats until nothing changes; at most one pass per undirected edge is needed, so the worst case is $O(|E|\,p^3)$, in practice far fewer passes.
+
+Simultaneous firing is order-free only if the input pattern is consistent. The implementation therefore first tests whether the pattern after collider orientation admits a consistent DAG extension with the Dor--Tarsi procedure \cite{dortarsi1992} (\cref{app:algorithms}). If it does, Meek's rules reach the same fixed point in any application order and the matrix result equals the sequential result of the reference. If it does not, which the code documents as common under sampling error, the matrix pass is discarded and the sequential sweep of causal-learn is reproduced exactly: rule 1 over the list of unshielded triples, rule 2 over triangles and rule 3 over kites in the reference list order, with its ancestor check via the incrementally maintained reachability matrix. \Cref{alg:meek} summarises the dispatch. The Dor--Tarsi check as coded costs $O(p^4)$ in the worst case, with an early exit when no sink-like node is found.
+
+\begin{algorithm}[t]
+\caption{Vectorised Meek orientation with sequential fallback}\label{alg:meek}
+\begin{algorithmic}[1]
+\Require pattern $(\mathbf{D},\mathbf{U})$ after collider orientation, non-adjacency $\mathbf{N}$
+\Ensure oriented graph and path label (matrix or sequential)
+\If{\Call{DorTarsi}{$\mathbf{D},\mathbf{U}$}}
+  \Repeat
+    \State $\mathbf{M}_1\gets\mathbf{U}\wedge(\mathbf{D}^{\top}\mathbf{N}>0)$ \Comment{R1}
+    \State $\mathbf{M}_2\gets\mathbf{U}\wedge(\mathbf{D}\mathbf{D}>0)$ \Comment{R2}
+    \State $\mathbf{M}_3\gets$ per-node product over directed parents \Comment{R3}
+    \State $\mathbf{M}\gets\mathbf{M}_1\vee\mathbf{M}_2\vee\mathbf{M}_3$; orient the marked edges, remove the opposite mark
+  \Until{$\mathbf{M}=\mathbf{0}$ \textbf{or} some edge is marked in both directions}
+  \If{no conflict} \Return result, \emph{matrix} \EndIf
+\EndIf
+\State replay causal-learn's sweep (R1 over triples, R2 over triangles, R3 over kites, in list order) until a full pass changes nothing
+\State \Return result, \emph{sequential}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Complexity and measured timings}
+
+\Cref{tab:depthtests} reports, for the 254-node drum graph, the number of tests that the reference implementation performs at each depth, and \cref{tab:timing} the measured run times. The timings were taken on a single Apple M1 laptop with 8 cores and 8~GB of memory (numba compilation excluded by a warm-up), as recorded in the repository logs. They are single measurements or two repeated runs and carry no confidence intervals.
+
+\begin{table}[t]
+\caption{Tests by depth of the reference implementation on the drum data (254 nodes, $N=31{,}044$, $\alpha=0.01$, $\ell_{\max}=5$).}\label{tab:depthtests}
+\centering\small
+\begin{tabular}{rrrr}
+\toprule
+$\ell$ & edges in & tests & edges out \\
+\midrule
+0 & 32\,131 & 64\,262 & 29\,208 \\ % src: presentations/week11/evidence/latest_config_check.log
+1 & 29\,208 & 13\,407\,770 & 8\,898 \\ % src: presentations/week11/evidence/latest_config_check.log
+2 & 8\,898 & 49\,721\,226 & 1\,784 \\ % src: presentations/week11/evidence/latest_config_check.log
+3 & 1\,784 & 3\,961\,492 & 1\,194 \\ % src: presentations/week11/evidence/latest_config_check.log
+4 & 1\,194 & 1\,512\,185 & 1\,029 \\ % src: presentations/week11/evidence/latest_config_check.log
+5 & 1\,029 & 934\,824 & 984 \\ % src: presentations/week11/evidence/latest_config_check.log
+\midrule
+\multicolumn{2}{l}{total} & 69\,601\,759 & \\ % src: presentations/week11/evidence/latest_config_check.log
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Wall-clock times of the vectorised implementation on the drum data ($N=31{,}044$ rows, 254 nodes).}\label{tab:timing}
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Stage (s) & $\alpha=0.05$, $\ell_{\max}=1$ & $\alpha=0.01$, $\ell_{\max}=5$ \\
+\midrule
+Correlation & 0.041 & 0.041 \\ % src: presentations/week11/evidence/vectorized_pc_real_data.log ; presentations/week11/evidence/latest_config_check.log
+Level 0 & 0.002 & 0.002 \\ % src: presentations/week11/evidence/vectorized_pc_real_data.log ; presentations/week11/evidence/latest_config_check.log
+Level 1 & 0.473 & 0.493 \\ % src: presentations/week11/evidence/vectorized_pc_real_data.log ; presentations/week11/evidence/latest_config_check.log
+Levels $\ge2$ & 0.000 & 4.024 \\ % src: presentations/week11/evidence/vectorized_pc_real_data.log ; presentations/week11/evidence/latest_config_check.log
+Colliders & 0.098 & 0.069 \\ % src: presentations/week11/evidence/vectorized_pc_real_data.log ; presentations/week11/evidence/latest_config_check.log
+Meek rules & 0.730 & 0.004 \\ % src: presentations/week11/evidence/vectorized_pc_real_data.log ; presentations/week11/evidence/latest_config_check.log
+\midrule
+Total & 1.36 & 4.64 \\ % src: presentations/week11/evidence/vectorized_pc_real_data.log ; presentations/week11/evidence/latest_config_check.log
+Meek path & sequential & sequential \\ % src: presentations/week11/evidence/latest_config_check.log
+\bottomrule
+\end{tabular}
+\end{table}
+
+The $\ell_{\max}=1$ column has 10\,155 edges after orientation (run of \texttt{vectorized\_pc\_real\_data.log}; the $\alpha=0.05$ run of \texttt{latest\_config\_check.log} gives 10\,167, although both log headers state $\alpha=0.05$ and $\ell_{\max}=1$; the 12-edge difference is not explained by the logs) and the $\ell_{\max}=5$ column 984 (first run of each configuration in the logs). With a depth cap of one, the skeleton stages sum to about 0.5~s and Meek orientation dominates (0.73~s) because the 10\,155-edge graph is dense and the sequential path is taken. With the deeper search the kernel at $\ell\ge2$ dominates (4.02~s) while orientation takes 0.004~s on the sparse 984-edge graph. A second run of the deeper configuration took 4.27~s \hspace{0pt}% src: presentations/week11/evidence/latest_config_check.log
+(\cref{tab:timing} reports the first). Per-depth edge-parallel speed-up of the kernel across cores was not recorded; see the note below.
+A wall-clock comparison with the multi-core Parallel-PC of \cite{le2016parallel} is not available: the scripts \texttt{timing.py} and \texttt{profile\_parallel.py} are in the repository, but no output of them is stored, so no such comparison is reported.
+
+\subsection{Reasons for implementing the algorithms directly}
+
+The repository documents the following reasons for not using the causal-learn \texttt{pc()} function \cite{zheng2024causallearn} on the drum data.
+
+\paragraph{Cost of the kite and triangle enumeration.} \Cref{fig:complexity} compares the step counts and \cref{fig:stages} gives the stage times of the vectorised implementation. The docstring of \texttt{pc\_fast.py} and the notebook (Step~4) state that causal-learn finds unshielded triples, triangles and kites, which Meek rules 2 and 3 need, by comparing every pair of list entries (\texttt{find\_triangles}, \texttt{find\_kites}). On a graph of about 250 nodes and 20\,000 edges the notebook estimates $10^{11}$--$10^{12}$ Python steps, ``an estimated $\sim$18 days for the kite list alone'', and records that the laboratory run ``hung there''. The slide-deck script gives the underlying count as about $4.1\times10^{11}$ ordered pairs of triangles for the final skeleton, % src: presentations/week11/build_deck.py (assert on PAIRS_TRI)
+ which is consistent in order of magnitude with the stated range. The 18-day figure is an estimate recorded in the notebook, not a measurement: the run did not finish, and the repository does not document how the per-pair cost was obtained. The vectorised implementation completes the same orientation in 0.73~s on the 10\,155-edge graph and 0.004~s on the 984-edge graph (\cref{tab:timing}), and the whole pipeline in seconds.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{complexity}
+\caption{Elementary steps on the 254-node drum graph (logarithmic scale) for the pair scans of the reference implementation and for the vectorised formulation, as computed in \texttt{build\_deck.py}; the reference figures are counts, not measured times.}\label{fig:complexity}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{stage_times}
+\caption{Wall-clock time per stage of the vectorised implementation on the drum data at depth $\ell_{\max}=1$, $\alpha=0.05$ (\texttt{vectorized\_pc\_real\_data.log}).}\label{fig:stages}
+\end{figure}
+
+
+\paragraph{Absence of a parallel or matrix implementation.} The header of \texttt{parallel\_pc.py} states that causal-learn has no Parallel-PC, so the skeleton phase had to be written to follow Algorithm~2 of \cite{le2016parallel}. The slide-deck text adds that the literature speed-ups address the skeleton only, so orientation, which became the bottleneck on the dense graph, was reimplemented as matrix operations.
+
+\paragraph{Reference semantics that differ from the usual description.} The \texttt{vectorized\_pc.py} header records that causal-learn's stable mode does not stop at the first separating set but keeps the union of all separating sets of both sides, and that collider orientation is order dependent. A comparison against pcalg-style first-set rules would therefore not be like for like, which required the reference behaviour to be reproduced rather than approximated.
+
+\paragraph{Control over depth and cost.} The notebook cell for the previous implementation computed an a-priori cost estimate per stage and refused to start a stage above a time limit; the deeper search ($\ell_{\max}=5$ instead of~1) was enabled only after the vectorised version made it affordable. The notebook comments that each step in depth tests $O(\text{degree}^\ell)$ sets per edge.
+
+\subsection{Equivalence with the reference implementation}
+
+The module header of \texttt{vectorized\_pc.py} states the design goal that it reproduces the causal-learn run (stable, \texttt{uc\_sepset} with priority 2, Fisher-$z$) exactly. The repository evidence is as follows.
+\begin{itemize}
+  \item \texttt{compare.py} compares the two on synthetic data in two suites: 15 runs with $p=20$ nodes, $N=1000$ (seeds 0--4, $\alpha\in\{0.01,0.05,0.1\}$) and 6 runs with $p=80$, $N=5000$ (seeds 0--1, same $\alpha$). The log reports for every run equal skeletons, equal separating-set effect (the membership of $k$ in $\mathrm{sep}(i,j)$ for unshielded triples, and identical unions) and equal CPDAGs, and the summary ``21/21 runs identical''. % src: presentations/week11/evidence/compare_small_medium.log
+  \item The matrix Meek path was taken in 15 of the 21 runs and the sequential fallback in 6, so both branches of \cref{alg:meek} were exercised. % src: presentations/week11/evidence/compare_small_medium.log (counted)
+  \item Exact re-tests were needed in only one run (one test, medium suite, $\alpha=0.1$). % src: presentations/week11/evidence/compare_small_medium.log
+  \item On the standard implementation's side, the medium-suite run times were 3.79 to 9.22~s against 0.01 to 0.02~s for the vectorised code, speed-ups of 335.9 to 546.8; the small suite gave 34.5 to 94.0. % src: presentations/week11/evidence/compare_small_medium.log
+  \item On the drum data, the deeper-search graph (984 edges) is identical to the committed edge list. % src: presentations/week11/evidence/latest_config_check.log
+\end{itemize}
+The first two claims cover small synthetic graphs only. The drum-data comparison is against the committed result of an earlier run of the repository's own code, not against causal-learn, which did not finish on that graph; the earlier \texttt{pc\_fast.py} gave identical skeleton, separating sets and oriented graph to causal-learn in a test run by the authors on the laboratory computer, as also stated in the notebook; no log of that test is kept in the repository.
+The \texttt{compare.py} script has a larger stage ($p=300$, $N=20\,000$), but no log of it is stored, so exact equivalence is evidenced only for the 21 runs above.
+The number of kites in the final drum skeleton is computed in \texttt{build\_deck.py} but not logged, and it is not quoted.

@@ -1,0 +1,266 @@
+\section{Results}\label{sec:results}
+
+All figures in this section are read from the saved outputs of the pipeline in \texttt{drum\_pca\_pc/outputs/}. Detection results are reported together with the alarm rate on normal windows, because recall alone is uninformative when many drums are monitored simultaneously (\cref{sec:discussion}).
+
+\subsection{Data and drum-level PCA}
+
+The cleaned data set used for the PC graph contains $N=31\,044$ samples% src: drum_pca_pc/outputs/graphs_json/_all_drums.json (n_rows)
+ and the flare record contains 1\,294 flare events between 2025-05-23 and 2026-05-20,% src: drum_pca_pc/outputs/flare_detection_events.csv
+ with a mean duration of 125.7~min (median 67~min).% src: drum_pca_pc/outputs/flare_detection_events.csv
+The tags are grouped into 301 drum entries in 13 units.% src: drum_pca_pc/outputs/drum_pca_summary.csv
+Of these, 50 entries were skipped because no usable tag remained after cleaning, and 143 further entries have fewer than two tags (105 with one tag, 38 with a second tag removed in cleaning), so their single tag forms the single PC without a dimension reduction.% src: drum_pca_pc/outputs/drum_pca_summary.csv (flag)
+The remaining 251 drums yield 329 PCs (mean 1.31 PCs per drum, maximum 3), and the retained PCs explain on average 98.7\,\% of the variance of their drum (minimum 80.7\,\%; \cref{fig:pcaunits}).% src: drum_pca_pc/outputs/drum_pca_summary.csv; drum_pc_graph_summary.csv
+Because most drums are represented by one PC, the number of PCs ($k$) per drum is small by construction, and the per-drum $T^2$ is nearly the squared score of one component.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{pca_units}
+\caption{Drums per unit by outcome of the drum-wise PCA: skipped (no usable tag) or 1, 2 or 3 retained PCs; the number at the end of each bar is the total number of drums of the unit (\texttt{build\_deck.py}, week~11).}\label{fig:pcaunits}
+\end{figure}
+
+
+\subsection{PC graph}
+
+Before structure learning, 75 PCs were removed: 63 as collinear ($|r|\ge 0.999$ with a partner) and 12 for near-linear dependence of the correlation matrix.% src: drum_pca_pc/outputs/pc_dropped_nodes.csv
+The PC graph is learned on the remaining 254 nodes with Fisher-$z$ tests at $\alpha=0.01$.% src: drum_pca_pc/outputs/graphs_json/_all_drums.json (alpha, test)
+\Cref{tab:graph} summarises the graph and \cref{fig:graph} draws it. It has 984 edges, of which 965 are directed and 19 undirected after Meek orientation.% src: drum_pca_pc/outputs/pc_edges.csv (type)
+No edge connects two PCs of the same drum (scope ``within-drum'' is empty), which is expected as PCs of one drum are approximately uncorrelated; 372 edges are within a unit and 612 are cross-unit (\cref{fig:heat} shows the links between each pair of units, \cref{fig:links} the number of links of each drum).% src: drum_pca_pc/outputs/pc_edges.csv (scope)
+The mean degree is 7.75 (median 7, maximum 16), and no node is isolated.% src: drum_pca_pc/outputs/pc_edges.csv (degree computed over the 254 nodes)
+Cross-unit edges are therefore 62\,\% of all edges, although they connect units that differ in process function; the unit-by-unit counts (\texttt{pc\_edges\_unit\_by\_unit.csv}) are largest on the diagonal for CCR (74), ISOM (62), PDA (55) and LOUP (54).% src: drum_pca_pc/outputs/pc_edges_unit_by_unit.csv
+With no ground-truth process flow diagram, these edges cannot be scored as correct or incorrect (\cref{sec:discussion}).
+
+\begin{table}[t]
+\centering
+\caption{PC-graph statistics.}\label{tab:graph}
+\begin{tabular}{lr}
+\toprule
+Quantity & Value \\
+\midrule
+Samples $N$ & 31\,044 \\% src: graphs_json/_all_drums.json
+Drums modelled / PCs & 251 / 329 \\% src: drum_pca_summary.csv
+PCs dropped before PC & 75 \\% src: pc_dropped_nodes.csv
+Nodes $p$ & 254 \\% src: graphs_json/_all_drums.json
+$\alpha$ / test & 0.01 / Fisher-$z$ \\% src: graphs_json/_all_drums.json
+Realised $\ell_{\max}$ (JSON key \texttt{max\_k}) & 5 \\% src: graphs_json/_all_drums.json
+Edges & 984 \\% src: pc_edges.csv
+\quad directed / undirected & 965 / 19 \\% src: pc_edges.csv
+\quad within-drum & 0 \\% src: pc_edges.csv
+\quad within-unit & 372 \\% src: pc_edges.csv
+\quad cross-unit & 612 \\% src: pc_edges.csv
+Degree mean / max & 7.75 / 16 \\% src: pc_edges.csv
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Conditioning depth.}
+The saved graph records \texttt{max\_k}${}=5$, and the evaluation log shows that the skeleton still lost edges at the last depth ($\ell=5$: 1\,029 edges in, 984 out), so the search was truncated by the cap and not by exhaustion of adjacencies.% src: graphs_json/_all_drums.json; presentations/week11/evidence/latest_config_check.log
+\Cref{tab:depthtests} lists the edge counts per depth and \cref{fig:depth} plots the tests. Most edges are removed at $\ell=0$--$2$: from 32\,131 initial edges to 29\,208 ($\ell=0$), 8\,898 ($\ell=1$) and 1\,784 ($\ell=2$).% src: presentations/week11/evidence/latest_config_check.log
+An earlier configuration with $\alpha=0.05$ and $\ell_{\max}=1$ retained 10\,167 edges, 10\,166 of them directed (a different run from the 10\,155-edge depth-1 graph of \cref{sec:algorithms}),% src: presentations/week11/evidence/latest_config_check.log
+ so the sparse graph above is a consequence of both the stricter $\alpha$ and the deeper conditioning sets, and the two effects are not separated by the available logs.
+The sample-size comparison in the week-11 log gives a total of 69.6 million conditional-independence tests for the final configuration.% src: presentations/week11/evidence/latest_config_check.log
+The notebook text still describes depth~1 while the code uses \texttt{MAX\_L}${}=5$; the realised value ($5$) is the one used here.
+Edge orientation is not stable under variable order: reversing the column order flips the direction of 780 of 984 edges (79.3\,\%) and random permutations flip 39--47\,\% while the skeleton stays identical.% src: presentations/week11/evidence/latest_config_check.log (C reversed, C random 1-4)
+Edge directions should therefore be read as weakly identified.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{tests_per_depth}
+\caption{Conditional-independence tests per conditioning depth (week-11 evidence).}\label{fig:depth}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{full_graph}
+\caption{Learned PC graph over the 254 nodes.}\label{fig:graph}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{unit_heatmap}
+\caption{Number of PC-graph links between pairs of units: rows are the source unit and columns the target unit of each directed edge, and an undirected edge is counted once in the order listed (\texttt{build\_deck.py}, week~11). The diagonal gives within-unit links.}\label{fig:heat}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{links_per_drum}
+\caption{Number of links to other drums for each of the modelled drums, sorted by degree and coloured by unit; the median is marked (\texttt{build\_deck.py}, week~11).}\label{fig:links}
+\end{figure*}
+
+
+\subsection{$T^2$ behaviour}
+
+$T^2$ is computed per drum from its PC scores with a moving window of length $w=2$ samples and an empirical threshold $\tau_d$ at the 99th percentile of normal operation.% src: drum_pca_pc/outputs/t2_index.csv (window_size, threshold_empirical)
+The empirical $\tau_d$ exceeds the $\chi^2$ upper limit (6.63 for one PC, $\alpha=0.01$) for the median drum by a factor of 1.26,% src: drum_pca_pc/outputs/t2_index.csv (threshold_empirical / threshold_ucl)
+ which indicates that the normal-operation scores are heavier-tailed or autocorrelated relative to the Gaussian assumption of \cite{hotelling1947}.
+The median over drums of the per-drum median $T^2$ is 0.42 in normal operation, 0.49 in the 60-min pre-flare windows and 0.53 during flares.% src: drum_pca_pc/outputs/t2_index.csv (T2_median_*)
+The pre-flare median exceeds the normal median in 63.7\,\% of drums, and the in-flare median in 68.5\,\%.% src: drum_pca_pc/outputs/t2_index.csv
+The shift is therefore present but small compared with the spread of $T^2$ (\cref{fig:t2}; \cref{fig:t2ex} shows the time series of one drum together with the flare events), which is why the detector below produces many alarms in normal operation.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{t2_ratios}
+\caption{Histogram over drums of the median drum $T^2$ in the hour before a flare and during a flare, divided by the median in normal operation (values above 5 clipped; \texttt{build\_deck.py}, week~11).}\label{fig:t2}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{t2_example}
+\caption{Hourly maximum of the moving-window $T^2$ of drum D503 of unit SEU1 on a logarithmic scale; the dashed line is a moving $T^2$ limit, the 99th percentile of the normal-operation $T^2$ of the trailing 7 days, re-evaluated every hour, and red bands mark flare events (\texttt{build\_deck.py}, week~11).}\label{fig:t2ex}
+\end{figure*}
+
+
+\subsection{Flare detection}
+
+A flare counts as detected (TP) if any drum exceeds $\tau_d$ on at least one sample in the 60~min before the flare. FP are counted as alarm episodes outside flares and pre-flare windows (alarms separated by less than the merge gap are merged), whereas TN are counted as non-overlapping 60-min windows without any alarm. The two quantities therefore have different units, and the \texttt{false\_alarm\_rate} column in the saved files, $\mathrm{FP}/(\mathrm{FP}+\mathrm{TN})$, mixes them and is not used here.% src: drum_pca_pc/drum_pca_pc.ipynb (cell 23 definitions)
+The alarm rate on normal windows is instead $1-\mathrm{TN}/N_\mathrm{win}$, where $N_\mathrm{win}$ is the number of normal 60-min windows. The files do not store $N_\mathrm{win}$; the notebook prints 4\,890 non-overlapping 60-min windows in total, and $N_\mathrm{win}=4\,890$ is used below.% src: drum_pca_pc/outputs/confusion_matrix_per_unit.csv
+
+\paragraph{Plant level.}
+With $w=2$ and the 99th-percentile thresholds, 1\,068 of 1\,294 flares are detected (recall 82.5\,\%, FN${}=226$), with 2\,710 FP episodes and 1\,037 TN windows (\cref{tab:plant}).% src: drum_pca_pc/outputs/confusion_matrix_overall.csv
+The alarm rate on normal windows is $1-1037/4890\approx 78.8\,\%$.% src: drum_pca_pc/outputs/confusion_matrix_overall.csv
+Recall therefore exceeds the alarm rate by only 3.7 percentage points: a rule that raised an alarm in a random 78.8\,\% of windows would reach almost the same hit rate on 60-min pre-flare windows if flares were independent of the alarms. The plant-level detector is thus weakly informative; precision is 28.3\,\% and F1 is 0.42 (both mix FP episodes with TP flares and are indicative only). With 1\,294 flares the binomial standard error of recall is about 1.1 points, so the margin is about three standard errors, but normal and pre-flare windows are not exchangeable and the alarm rate is a heuristic baseline.% src: drum_pca_pc/outputs/confusion_matrix_overall.csv
+The 2\,710 FP episodes have a mean duration of 69.9~min and a median of 10.5~min; the longest lasts 2\,052~min (about 34 h), and 20.3\,\% last two minutes or less.% src: drum_pca_pc/outputs/false_alarm_episodes.csv
+The median number of drums alarming at the peak of an episode is 1, which suggests that most episodes are single-drum excursions and not coordinated deviations.% src: drum_pca_pc/outputs/false_alarm_episodes.csv
+
+\begin{table}[t]
+\centering
+\caption{Plant-level confusion matrix ($w=2$, 99th percentile, any drum).}\label{tab:plant}
+\begin{tabular}{lr}
+\toprule
+Quantity & Value \\
+\midrule
+TP / FN (flares) & 1\,068 / 226 \\% src: confusion_matrix_overall.csv
+FP (episodes) / TN (windows) & 2\,710 / 1\,037 \\% src: confusion_matrix_overall.csv
+Recall & 82.5\,\% \\% src: confusion_matrix_overall.csv
+Alarm rate, $1-\mathrm{TN}/N_\mathrm{win}$ & $\approx$78.8\,\% \\% src: confusion_matrix_overall.csv, N_win=4890 (notebook cell 24)
+Precision & 28.3\,\% \\% src: confusion_matrix_overall.csv
+Lead time mean / median (min) & 41.4 / 55 \\% src: confusion_matrix_overall.csv
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Lead time.}
+Among the 1\,068 detected flares, the lead time (time between the first exceedance and the flare start) has a mean of 41.4~min and a median of 55~min; 46.2\,\% of the detected flares have the maximum lead of 60~min and 68.3\,\% have at least 30~min.% src: drum_pca_pc/outputs/flare_detection_events.csv
+Because the pre-flare window is capped at 60~min, a lead of 60~min means that the first exceedance coincides with the window start, and the true lead is not observable. Given the alarm rate of 78.8\,\%, an exceedance early in the window is also expected by chance (\cref{sec:baselines}). A detected flare is signalled by a mean of 5.1 drums (median 3, maximum 45).% src: drum_pca_pc/outputs/flare_detection_events.csv
+
+
+\paragraph{Per unit.}
+\Cref{tab:unit} gives the confusion matrix per unit, with each unit alarming when any of its drums does. Recall ranges from 0.1\,\% (DAK) to 35.2\,\% (CCR). Against the unit alarm rate, CCR (35.2 vs. 21.2\,\%), LOUP (28.7 vs. 20.1\,\%), SEU3 (24.0 vs. 13.5\,\%) and SEU2 (16.8 vs. 10.4\,\%) show a clear margin, whereas ISOM (29.7 vs. 31.8\,\%) and PDA (20.2 vs. 21.3\,\%) do not exceed their baseline.% src: drum_pca_pc/outputs/confusion_matrix_per_unit.csv, N_win=4890 (notebook cell 24)
+ISOM also produces the most FP episodes (2\,081) and PDA the second most (1\,145).% src: drum_pca_pc/outputs/confusion_matrix_per_unit.csv
+DAK has two drums and detects one flare; its output is not informative.
+
+\begin{table}[t]
+\centering
+\caption{Per-unit detection (any drum of the unit, $w=2$, 99th percentile). Alarm rate $=1-\mathrm{TN}/4890$.}\label{tab:unit}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Unit & Drums & TP & FN & FP & TN & Rec.\,\% & Alarm\,\% & Med. lead \\
+\midrule
+CCR & 51 & 455 & 839 & 624 & 3852 & 35.2 & 21.2 & 43 \\% src: confusion_matrix_per_unit.csv
+LOUP & 33 & 372 & 922 & 485 & 3906 & 28.7 & 20.1 & 39.5 \\% src: confusion_matrix_per_unit.csv
+SEU3 & 16 & 310 & 984 & 572 & 4231 & 24.0 & 13.5 & 38 \\% src: confusion_matrix_per_unit.csv
+PG & 16 & 273 & 1021 & 635 & 4160 & 21.1 & 14.9 & 40 \\% src: confusion_matrix_per_unit.csv
+SEU2 & 13 & 217 & 1077 & 488 & 4381 & 16.8 & 10.4 & 34 \\% src: confusion_matrix_per_unit.csv
+ISOM & 29 & 384 & 910 & 2081 & 3337 & 29.7 & 31.8 & 48 \\% src: confusion_matrix_per_unit.csv
+DIU & 12 & 171 & 1123 & 301 & 4346 & 13.2 & 11.1 & 45 \\% src: confusion_matrix_per_unit.csv
+PDA & 36 & 261 & 1033 & 1145 & 3849 & 20.2 & 21.3 & 45 \\% src: confusion_matrix_per_unit.csv
+ISOM\_3 & 14 & 172 & 1122 & 447 & 4304 & 13.3 & 12.0 & 37 \\% src: confusion_matrix_per_unit.csv
+CDU & 11 & 110 & 1184 & 249 & 4399 & 8.5 & 10.0 & 47 \\% src: confusion_matrix_per_unit.csv
+SEU1 & 16 & 97 & 1197 & 196 & 4615 & 7.5 & 5.6 & 38 \\% src: confusion_matrix_per_unit.csv
+DHT & 2 & 68 & 1226 & 191 & 4680 & 5.3 & 4.3 & 33.5 \\% src: confusion_matrix_per_unit.csv
+DAK & 2 & 1 & 1293 & 2 & 4838 & 0.1 & 1.1 & 60 \\% src: confusion_matrix_per_unit.csv
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Per drum.}
+Across the 251 drums, the mean recall is 2.0\,\% (median 1.5\%, maximum 14.5\,\%, chiller condenser E4091B), and the mean alarm rate is 0.5\,\% (maximum 5.4\,\%).% src: drum_pca_pc/outputs/confusion_matrix_per_drum.csv, N_win=4890 (notebook cell 24)
+Recall exceeds the alarm rate for 96\,\% of drums, but by a median of only 1.1 percentage points, and by more than 5 points for 9 drums.% src: drum_pca_pc/outputs/confusion_matrix_per_drum.csv, N_win=4890 (notebook cell 24)
+The plant-level recall of 82.5\,\% therefore arises from the union of 251 weak single-drum detectors, and not from any drum that is individually sensitive to flaring; the same union produces the 78.8\,\% alarm rate.
+
+\subsection{Sensitivity to threshold and window}
+
+\Cref{tab:sens} varies the threshold percentile (95, 97.5, 99, 99.5) and the window length $w\in\{1,2,3,5\}$.% src: drum_pca_pc/outputs/sensitivity_analysis.csv
+At the 95th percentile every window size detects (almost) all flares (recall 100\,\%) but the alarm rate is 99.9--100\,\%, so the detector is trivial. At 97.5\,\% recall is 98.0--98.4\,\% with alarm rates of 97.2--97.6\,\%.% src: drum_pca_pc/outputs/sensitivity_analysis.csv, N_win=4890 (notebook cell 24)
+At 99\,\% recall is 81.9--82.5\,\% against alarm rates of 77.2--79.1\,\%, and at 99.5\,\% recall is 66.3--68.2\,\% against 58.4--61.6\,\%.% src: drum_pca_pc/outputs/sensitivity_analysis.csv, N_win=4890 (notebook cell 24)
+The gap between recall and alarm rate is 3.3--4.7 percentage points at 99\,\%, 6.5--7.9 points at 99.5\,\%, and at most 1.2 points at 97.5\,\% and 95\,\%; raising the threshold buys a modest margin at the cost of recall.% src: drum_pca_pc/outputs/sensitivity_analysis.csv, N_win=4890 (notebook cell 24)
+Window length has a small effect on recall (82.4, 82.5, 82.3, 81.9\,\% at 99\,\% for $w=1,2,3,5$) but reduces FP episodes (2\,778, 2\,710, 2\,527, 2\,208), partly because longer windows merge neighbouring exceedances into fewer episodes.% src: drum_pca_pc/outputs/sensitivity_analysis.csv
+Median lead time falls from 60 to 48--49~min as the percentile rises from 97.5 to 99.5.% src: drum_pca_pc/outputs/sensitivity_analysis.csv
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity grid (any drum). Alarm $=1-\mathrm{TN}/4890$ (\%).}\label{tab:sens}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$w$ & Pct. & TP & FP & TN & Rec.\,\% & Alarm\,\% & Med. lead \\
+\midrule
+1 & 95 & 1294 & 747 & 2 & 100.0 & 100.0 & 60 \\% src: sensitivity_analysis.csv
+1 & 97.5 & 1269 & 1557 & 118 & 98.1 & 97.6 & 60 \\% src: sensitivity_analysis.csv
+1 & 99 & 1066 & 2778 & 1023 & 82.4 & 79.1 & 55 \\% src: sensitivity_analysis.csv
+1 & 99.5 & 881 & 2752 & 1878 & 68.1 & 61.6 & 49 \\% src: sensitivity_analysis.csv
+2 & 95 & 1294 & 744 & 2 & 100.0 & 100.0 & 60 \\% src: sensitivity_analysis.csv
+2 & 97.5 & 1269 & 1529 & 127 & 98.1 & 97.4 & 60 \\% src: sensitivity_analysis.csv
+2 & 99 & 1068 & 2710 & 1037 & 82.5 & 78.8 & 55 \\% src: sensitivity_analysis.csv
+2 & 99.5 & 883 & 2647 & 1898 & 68.2 & 61.2 & 48 \\% src: sensitivity_analysis.csv
+3 & 95 & 1294 & 737 & 4 & 100.0 & 99.9 & 60 \\% src: sensitivity_analysis.csv
+3 & 97.5 & 1268 & 1471 & 136 & 98.0 & 97.2 & 60 \\% src: sensitivity_analysis.csv
+3 & 99 & 1065 & 2527 & 1067 & 82.3 & 78.2 & 55 \\% src: sensitivity_analysis.csv
+3 & 99.5 & 873 & 2463 & 1942 & 67.5 & 60.3 & 48 \\% src: sensitivity_analysis.csv
+5 & 95 & 1294 & 738 & 4 & 100.0 & 99.9 & 60 \\% src: sensitivity_analysis.csv
+5 & 97.5 & 1273 & 1475 & 136 & 98.4 & 97.2 & 60 \\% src: sensitivity_analysis.csv
+5 & 99 & 1060 & 2208 & 1115 & 81.9 & 77.2 & 56 \\% src: sensitivity_analysis.csv
+5 & 99.5 & 858 & 2135 & 2032 & 66.3 & 58.4 & 49 \\% src: sensitivity_analysis.csv
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Candidate-drum ranking}
+
+For each of the 1\,294 flares the ranking lists three drums (one per row, rank 1--3) over 12 units, each with its leading tags by $|u_i P_{ij}|$ share. The ranking uses $T^2$ only, not the PC graph (the graph-based ranking is in \cref{sec:causal}); the ranks are not calibrated against normal windows and are unvalidated.% src: drum_pca_pc/outputs/root_causes.csv (3\,882 rows)
+Among the rank-1 drums, T4207 appears most often (53 flares), followed by 99D08B (44), 99D12 (41), the T-2001 naphtha stabilizer (38), V4102 overhead (34), and D4204 and the chiller condenser E4091A(N) (33 each); LPG vaporizer overhead follows with 30.% src: drum_pca_pc/outputs/root_causes.csv
+Counting all three ranks, T4207 appears for 190 flares, 99D08B for 126, and the T4207 north/south entry for 111.% src: drum_pca_pc/outputs/root_causes.csv
+By unit, the rank-1 drum belongs to LOUP in 239 flares (18.5\,\%), CCR in 195, SEU3 in 146, ISOM and PDA in 129 each.% src: drum_pca_pc/outputs/root_causes.csv
+The most frequent leading tags of rank-1 drums are 99TI5801.DACA.PV and 99TI1505A.DACA.PV (41 flares each), 700TI3932N and 102PI4766N.DACA.PV (38 each), and 42PC4275.PV (34).% src: drum_pca_pc/outputs/root_causes.csv
+The largest count (53 of 1\,294, 4.1\,\%) is small, so the ranking is spread over many drums and no single drum dominates. Whether the frequent drums are plausible initiators cannot be checked without operator-validated causes.
+
+\subsection{Causation-based $T^2$ decomposition}\label{sec:causal}
+
+The decomposition of \cref{sec:method:causal} was run on the 254-node graph (Step~9 of the notebook, 71~s).% src: drum_pca_pc.ipynb Step 9 output, origin/gyan 430ee56
+Making the CPDAG acyclic kept all 984 edges but needed 3 forced Dor--Tarsi steps and the reversal of 15 directed edges, because the pattern has no consistent DAG extension.% src: causal_t2.py stats
+On the 310\,438 normal rows the causal terms have a median mean of $-0.0006$ and a median standard deviation of 1.001, as the method requires. The sum of the squared terms differs from the plain overall $T^2$ by a median of 13.9\,\% on normal rows, so the learned DAG is not an exact model of the scores.% src: sum-of-terms check, Step 9
+
+All 1\,294 flares received a ranking of three nodes (\texttt{root\_causes\_causal.csv}).% src: drum_pca_pc/outputs/root_causes_causal.csv
+The rank-1 drum agrees with that of the loading-based ranking of the previous subsection for 34.2\,\% of flares. The causal ranking spreads the first rank over 173 distinct drums, against 155 for the loading-based ranking, and its Herfindahl index of the rank-1 shares is 0.0108 against 0.0143 (0.0040 for a uniform choice among 251 drums).% src: Step 9 output; baselines.json for the uniform value
+The most frequent rank-1 drums are 99D12 (40 flares), 99T06 (38), the T-2001 naphtha stabilizer (36), 17T1 O/H line (28), the nitrogen tanker header and the chiller condenser E4091A(N) (26 each), LPG vaporizer overhead (24) and 99T02 (22) (\cref{fig:causaltop}).% src: Step 9 output
+The output file lists, for each ranked node, its number of DAG parents and the first five of them, so an excursion can be read against the PCs that should have explained it.% src: root_causes_causal.csv (n_parents, parents)
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{causal_top_drums}
+\caption{Drums ranked first most often before flares: loading-based ranking (left) and causal $T^2$ ranking (right) (\texttt{report/analysis/causal\_figs.py}).}\label{fig:causaltop}
+\end{figure}
+
+Two points limit the reading. First, there are no known causes, so neither ranking can be scored; the low agreement shows that the choice of method changes the answer, not which one is right. Second, the chance baseline of \cref{sec:baselines} has not been applied to the causal ranking, so the lower concentration cannot yet be separated from the effect of drums that exceed their limit often in any period. The ranking also depends on the edge directions, which are not stable (\cref{sec:discussion}).
+
+\subsection{Chance baselines}\label{sec:baselines}
+The script \texttt{report/analysis/baselines.py} recomputes the detection quantities from the saved $T^2$ series (251 drums, 523\,084 one-minute rows of which 310\,438 are normal, 215.6 days; flaring covers 113.0 days).% src: report/analysis/baselines.py (baselines.json)
+It reproduces the 4\,890 normal 60-min windows, an alarm rate of 78.8\,\% (3\,853 windows with an alarm) and a recall of 82.5\,\%, in agreement with \cref{tab:plant}.% src: report/analysis/baselines.py (baselines.json)
+Applying the same rule to the normal windows gives the following references.
+
+\paragraph{Lead time.}
+In alarmed normal windows the first exceedance lies on average 55.3~min before the window end (median 60~min), and 76.3\,\% of alarmed windows have the maximum value of 60~min.% src: report/analysis/baselines.py (baselines.json)
+For the 1\,068 detected flares the corresponding values are a mean of 41.4~min, a median of 55~min and 46.2\,\%.% src: report/analysis/baselines.py (baselines.json)
+The lead times before flares are therefore shorter than those of arbitrary normal windows, so the lead time does not show an early warning beyond what chance alarms produce. Part of the difference is due to pre-flare windows that are shortened where they overlap an earlier flare.
+
+\paragraph{Ranking.}
+For each drum, the maximum of $T^2_w/\tau_d$ in a window is the ranking score of \cref{sec:method}. The median of the highest score is 1.46 in pre-flare windows, 1.36 in alarmed normal windows and 1.19 in all normal windows.% src: report/analysis/baselines.py (baselines.json)
+The rank-1 drum is spread over 154 distinct drums before flares and over 174 distinct drums in alarmed normal windows; the largest share is 4.1\,\% (SEU3 T4207) before flares and 3.2\,\% (ISOM dryers regeneration superheater outlet) in normal windows.% src: report/analysis/baselines.py (baselines.json)
+The Herfindahl index of the rank-1 shares is 0.0143 before flares and 0.0106 in normal windows, against 0.0040 for a uniform choice among 251 drums.% src: report/analysis/baselines.py (baselines.json)
+Three of the ten most frequent rank-1 drums are common to both sets, and the Spearman correlation of the rank-1 shares of the two sets is 0.53.% src: report/analysis/baselines.py (baselines.json)
+The ranking before flares is therefore only moderately more concentrated than the ranking in normal windows, and part of its structure reflects drums that exceed their threshold often in any period.
+
+\paragraph{Autocorrelation of $T^2$.}
+The lag-1 autocorrelation of the drum $T^2$ series on consecutive normal samples has a median of 0.9998 over the 251 drums (quartiles 0.9989 and 0.99997).% src: report/analysis/baselines.py (baselines.json)
+Successive samples carry almost the same information, in agreement with the effective sample size of about 150 reported in \cref{sec:discussion}.
