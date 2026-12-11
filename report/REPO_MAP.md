@@ -15,7 +15,7 @@
 
 **Ignore**
 - Binaries: *.pkl, *.npy, *.parquet, *.png (except copy for figures), outputs/t2/, checkpoints, graphs_png.
-- `drum_pca_pc.backup.ipynb`, `presentations/reference_ppt/` (unrelated McKinsey PDFs), Dataset_HPCL, .env, venv.
+- Dataset_HPCL, .env, venv.
 - Literature PDFs (no pdftotext available; cite from markdown review only).
 
 **Tooling**: no pdflatex/latexmk/tectonic/pdftotext on this machine. Report written as .tex only; not compiled.
