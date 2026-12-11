@@ -31,7 +31,7 @@ notes/
 Dataset_HPCL/
 
 # Large or scratch artefacts kept on disk only
-# Per-unit T2 parquet copy (1.6 GB), read by report/analysis/baselines.py
+# Per-unit T2 parquet tree expected at <repo>/t2/ by report/analysis/baselines.py (handed over separately)
 /t2/
 # Scratch slide previews
 /Claude outputs/
