@@ -957,7 +957,7 @@ caption(s, 0.35, 6.85, 12.6, "Counts computed from drum_pca_pc/outputs/pc_edges.
 # ---------------------------------------------------------------- A3 autocorrelation sweep
 s = new_slide("Appendix A3 · Autocorrelation inflates the number of links")
 picture(s, OUT / "autocorr_sweep" / "all_plots.png", 0.85, 0.98, w=11.6)
-caption(s, 0.85, 6.95, 11.6, "Source: drum_pca_pc/autocorr_sweep.py → outputs/autocorr_sweep/ (null pairs = one series "
+caption(s, 0.85, 6.95, 11.6, "Source: drum_pca_pc/outputs/autocorr_sweep/ (produced by a since-removed script; null pairs = one series "
         "circularly shifted, so real dependence is removed but autocorrelation kept).")
 takeaway(s, 4.75, f"**Reading:** at the 10-min step we use, {100 * SW10.null_fpr_mean:.1f} % of unrelated pairs test "
                   f"as linked (5 % expected); lag-1 autocorrelation is {SW10.rho_median:.2f}. Wider steps help but "
