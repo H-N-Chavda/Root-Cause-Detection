@@ -8,6 +8,11 @@
  "edges_to_other_drums": [
   {
    "source": "99C01A N2 to distance piece_PC1",
+   "target": "T4201_PC1",
+   "type": "->"
+  },
+  {
+   "source": "99C01A N2 to distance piece_PC1",
    "target": "D204_PC1",
    "type": "->"
   },
@@ -23,12 +28,12 @@
   },
   {
    "source": "99C01A N2 to distance piece_PC1",
-   "target": "K4101 (E) 1st Stage_PC1",
+   "target": "V4121 overhead to atm_PC1",
    "type": "->"
   },
   {
-   "source": "99C01A N2 to distance piece_PC1",
-   "target": "V4121 overhead to atm_PC1",
+   "source": "SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC3",
+   "target": "99C01A N2 to distance piece_PC1",
    "type": "->"
   },
   {

@@ -89,11 +89,6 @@
  ],
  "edges_to_other_units": [
   {
-   "source": "FGDS (20T1)_PC2",
-   "target": "D4204_PC1",
-   "type": "->"
-  },
-  {
    "source": "14D1X overhead drum_PC1",
    "target": "T4207_PC1",
    "type": "->"
@@ -219,11 +214,6 @@
    "type": "->"
   },
   {
-   "source": "Dethaniser stripper (14T5)_PC1",
-   "target": "Stripper_PC1",
-   "type": "->"
-  },
-  {
    "source": "FGDS (20T1)_PC2",
    "target": "Dip reflux drum_PC1",
    "type": "->"
@@ -269,11 +259,6 @@
    "type": "->"
   },
   {
-   "source": "Dethaniser stripper (14T5)_PC1",
-   "target": "STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1",
-   "type": "->"
-  },
-  {
    "source": "14D4X Overhead drum_PC2",
    "target": "STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1",
    "type": "->"
@@ -289,8 +274,8 @@
    "type": "->"
   },
   {
-   "source": "C4103 overhead_PC1",
-   "target": "14D1X overhead drum_PC1",
+   "source": "14D1X overhead drum_PC1",
+   "target": "C4103 overhead_PC1",
    "type": "->"
   },
   {
@@ -316,6 +301,11 @@
   {
    "source": "Debutaniser_PC1",
    "target": "E4111C (E)_PC1",
+   "type": "->"
+  },
+  {
+   "source": "19T4 O/H Line (caustic Tower) LPG Trtg_PC1",
+   "target": "E4106_PC2",
    "type": "->"
   },
   {

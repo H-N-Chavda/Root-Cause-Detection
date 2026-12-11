@@ -37,16 +37,6 @@
    "type": "->"
   },
   {
-   "source": "C4103 overhead_PC1",
-   "target": "T3201 Top_PC1",
-   "type": "->"
-  },
-  {
-   "source": "C4103 overhead_PC2",
-   "target": "T3201 Top_PC1",
-   "type": "->"
-  },
-  {
    "source": "99C01A_PC1",
    "target": "T3201 Top_PC1",
    "type": "->"

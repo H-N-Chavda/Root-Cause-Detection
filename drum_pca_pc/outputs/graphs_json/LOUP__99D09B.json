@@ -53,11 +53,6 @@
    "type": "->"
   },
   {
-   "source": "LPG Chloride Treater 102D2006A_PC1",
-   "target": "99D09B_PC1",
-   "type": "->"
-  },
-  {
    "source": "SPLITTER POST CONDENSER_PC1",
    "target": "99D09B_PC2",
    "type": "->"

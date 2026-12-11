@@ -32,11 +32,6 @@
    "type": "->"
   },
   {
-   "source": "NSU Tower Overhead_PC1",
-   "target": "V4121 overhead to atm_PC1",
-   "type": "->"
-  },
-  {
    "source": "P-4121A (W)_PC1",
    "target": "NSU Tower Overhead_PC1",
    "type": "->"

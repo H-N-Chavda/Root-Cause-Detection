@@ -6,9 +6,24 @@
   "Chiller Reciever D4092(R)_PC2"
  ],
  "edges": [],
- "edges_to_other_drums": [],
+ "edges_to_other_drums": [
+  {
+   "source": "Chiller Reciever D4092(R)_PC2",
+   "target": "D4204_PC1",
+   "type": "->"
+  },
+  {
+   "source": "Chiller Condenser E4091B(N)_PC2",
+   "target": "Chiller Reciever D4092(R)_PC2",
+   "type": "--"
+  },
+  {
+   "source": "Chiller Condenser E4091A(N)_PC2",
+   "target": "Chiller Reciever D4092(R)_PC2",
+   "type": "--"
+  }
+ ],
  "nodes_not_in_pc": [
-  "Chiller Reciever D4092(R)_PC1",
-  "Chiller Reciever D4092(R)_PC2"
+  "Chiller Reciever D4092(R)_PC1"
  ]
 }

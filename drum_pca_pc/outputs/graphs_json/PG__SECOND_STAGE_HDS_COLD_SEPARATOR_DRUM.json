@@ -119,6 +119,11 @@
    "type": "->"
   },
   {
+   "source": "Chiller Compressor B Primary Oil Separator_PC1",
+   "target": "SECOND STAGE HDS COLD SEPARATOR DRUM_PC2",
+   "type": "->"
+  },
+  {
    "source": "SECOND STAGE HDS COLD SEPARATOR DRUM_PC3",
    "target": "STABILIZER COLUMN_PC1",
    "type": "->"

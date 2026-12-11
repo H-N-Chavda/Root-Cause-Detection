@@ -12,6 +12,11 @@
    "type": "->"
   },
   {
+   "source": "K604 II stage_PC1",
+   "target": "D4204_PC1",
+   "type": "->"
+  },
+  {
    "source": "D204_PC1",
    "target": "D4204_PC1",
    "type": "->"
@@ -22,12 +27,12 @@
    "type": "->"
   },
   {
-   "source": "E23 - LP steam generator_PC1",
+   "source": "RGC-A Discharge_PC1",
    "target": "D4204_PC1",
    "type": "->"
   },
   {
-   "source": "RGC-A Discharge_PC1",
+   "source": "Dip reflux drum_PC1",
    "target": "D4204_PC1",
    "type": "->"
   },
@@ -37,22 +42,12 @@
    "type": "->"
   },
   {
-   "source": "AMINE ABSORBER_PC1",
-   "target": "D4204_PC1",
-   "type": "->"
-  },
-  {
-   "source": "FGDS (20T1)_PC2",
-   "target": "D4204_PC1",
-   "type": "->"
-  },
-  {
    "source": "Fuel Gas Coalescer_PC2",
    "target": "D4204_PC1",
    "type": "->"
   },
   {
-   "source": "Chiller Condenser E4091A(N)_PC1",
+   "source": "Chiller Reciever D4092(R)_PC2",
    "target": "D4204_PC1",
    "type": "->"
   }

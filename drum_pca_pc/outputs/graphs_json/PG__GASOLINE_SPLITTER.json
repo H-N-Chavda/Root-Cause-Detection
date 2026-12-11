@@ -7,11 +7,6 @@
  "edges": [],
  "edges_to_other_drums": [
   {
-   "source": "GASOLINE SPLITTER_PC1",
-   "target": "STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1",
-   "type": "->"
-  },
-  {
    "source": "SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC2",
    "target": "GASOLINE SPLITTER_PC1",
    "type": "->"

@@ -24,11 +24,6 @@
   },
   {
    "source": "SHU FEED SURGE DRUM_PC1",
-   "target": "E23 - LP steam generator_PC1",
-   "type": "->"
-  },
-  {
-   "source": "SHU FEED SURGE DRUM_PC1",
    "target": "P4121E balancing line_PC2",
    "type": "->"
   },

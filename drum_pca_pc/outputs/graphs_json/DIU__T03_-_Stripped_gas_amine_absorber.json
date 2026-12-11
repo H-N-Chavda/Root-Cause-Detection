@@ -22,6 +22,16 @@
    "type": "->"
   },
   {
+   "source": "E23 - LP steam generator_PC1",
+   "target": "T03 - Stripped gas amine absorber_PC1",
+   "type": "->"
+  },
+  {
+   "source": "D19 - Flush oil drum_PC2",
+   "target": "T03 - Stripped gas amine absorber_PC1",
+   "type": "->"
+  },
+  {
    "source": "RGC-B Discharge_PC2",
    "target": "T03 - Stripped gas amine absorber_PC1",
    "type": "->"
@@ -33,11 +43,6 @@
   },
   {
    "source": "Chiller Compressor B Primary Oil Separator_PC1",
-   "target": "T03 - Stripped gas amine absorber_PC1",
-   "type": "->"
-  },
-  {
-   "source": "Chiller Condenser E4091A(N)_PC1",
    "target": "T03 - Stripped gas amine absorber_PC1",
    "type": "->"
   }

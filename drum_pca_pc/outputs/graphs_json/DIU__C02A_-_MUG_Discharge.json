@@ -40,6 +40,11 @@
    "source": "SPLITTER POST CONDENSER_PC2",
    "target": "C02A - MUG Discharge_PC1",
    "type": "->"
+  },
+  {
+   "source": "NSU Reflux Drum_PC1",
+   "target": "C02A - MUG Discharge_PC1",
+   "type": "->"
   }
  ],
  "nodes_not_in_pc": []

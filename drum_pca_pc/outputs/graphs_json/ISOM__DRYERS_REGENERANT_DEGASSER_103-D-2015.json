@@ -8,11 +8,6 @@
  "edges_to_other_drums": [
   {
    "source": "DRYERS REGENERANT DEGASSER ( 103-D-2015 )_PC1",
-   "target": "V4301_PC1",
-   "type": "->"
-  },
-  {
-   "source": "DRYERS REGENERANT DEGASSER ( 103-D-2015 )_PC1",
    "target": "K604 II stage_PC1",
    "type": "->"
   },
@@ -43,6 +38,11 @@
   },
   {
    "source": "99D07B_PC1",
+   "target": "DRYERS REGENERANT DEGASSER ( 103-D-2015 )_PC1",
+   "type": "->"
+  },
+  {
+   "source": "Chiller Condenser E4091B(N)_PC1",
    "target": "DRYERS REGENERANT DEGASSER ( 103-D-2015 )_PC1",
    "type": "->"
   }

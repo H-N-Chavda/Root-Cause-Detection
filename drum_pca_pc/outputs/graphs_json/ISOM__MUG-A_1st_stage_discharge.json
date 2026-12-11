@@ -8,11 +8,6 @@
  "edges_to_other_drums": [
   {
    "source": "MUG-A 1st stage discharge_PC1",
-   "target": "D19 - Flush oil drum_PC2",
-   "type": "->"
-  },
-  {
-   "source": "MUG-A 1st stage discharge_PC1",
    "target": "Dip reflux drum_PC1",
    "type": "->"
   },

@@ -1,0 +1,20 @@
+# arm64 | python 3.14.6 | numpy 2.5.5 | numba 0.68.1
+input 4516db3:drum_pca_pc/outputs/checkpoints/pc_input.pkl  rows 31044  PCs 254
+warmup (numba compile) 3.3 s
+A old alpha=0.05 max_l=1 run=1: wall 1.47 s | {'corr': 0.039, 'l=0': 0.002, 'l=1': 0.585, 'l>=2': 0.0, 'v-structures': 0.103, 'meek': 0.727} | meek_path sequential | edges 10167 directed 10166 undirected 1
+A old alpha=0.05 max_l=1 run=2: wall 1.37 s | {'corr': 0.037, 'l=0': 0.004, 'l=1': 0.494, 'l>=2': 0.0, 'v-structures': 0.094, 'meek': 0.731} | meek_path sequential | edges 10167 directed 10166 undirected 1
+A new alpha=0.01 max_l=5 run=1: wall 4.64 s | {'corr': 0.041, 'l=0': 0.002, 'l=1': 0.493, 'l>=2': 4.024, 'v-structures': 0.069, 'meek': 0.004} | meek_path sequential | edges 984 directed 965 undirected 19
+A new alpha=0.01 max_l=5 run=2: wall 4.27 s | {'corr': 0.028, 'l=0': 0.002, 'l=1': 0.455, 'l>=2': 3.701, 'v-structures': 0.069, 'meek': 0.004} | meek_path sequential | edges 984 directed 965 undirected 19
+A new graph vs committed pc_edges.csv: identical=True mine=984 committed=984 only_mine=0 only_committed=0
+B depth=0: edges_in=32131 mean_deg=253.00 max_deg=253 causal_learn_tests=64262 edges_out=29208
+B depth=1: edges_in=29208 mean_deg=229.98 max_deg=247 causal_learn_tests=13407770 edges_out=8898
+B depth=2: edges_in=8898 mean_deg=70.06 max_deg=115 causal_learn_tests=49721226 edges_out=1784
+B depth=3: edges_in=1784 mean_deg=14.05 max_deg=34 causal_learn_tests=3961492 edges_out=1194
+B depth=4: edges_in=1194 mean_deg=9.40 max_deg=22 causal_learn_tests=1512185 edges_out=1029
+B depth=5: edges_in=1029 mean_deg=8.10 max_deg=19 causal_learn_tests=934824 edges_out=984
+B total causal_learn_tests=69601759
+C reversed: skeleton_identical=True edges=984 flipped=780 pct=79.3 directed_vs_undirected_changed=37
+C random 1: skeleton_identical=True edges=984 flipped=463 pct=47.1 directed_vs_undirected_changed=38
+C random 2: skeleton_identical=True edges=984 flipped=450 pct=45.7 directed_vs_undirected_changed=39
+C random 3: skeleton_identical=True edges=984 flipped=435 pct=44.2 directed_vs_undirected_changed=34
+C random 4: skeleton_identical=True edges=984 flipped=384 pct=39.0 directed_vs_undirected_changed=40

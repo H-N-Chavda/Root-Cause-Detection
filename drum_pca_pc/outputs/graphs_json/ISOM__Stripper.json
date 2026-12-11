@@ -68,12 +68,12 @@
    "type": "->"
   },
   {
-   "source": "Dethaniser stripper (14T5)_PC1",
+   "source": "Chiller Compressor B Primary Oil Separator_PC1",
    "target": "Stripper_PC1",
    "type": "->"
   },
   {
-   "source": "Chiller Compressor B Primary Oil Separator_PC1",
+   "source": "Chiller Condenser E4091B(N)_PC1",
    "target": "Stripper_PC1",
    "type": "->"
   },

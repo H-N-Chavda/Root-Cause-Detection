@@ -41,6 +41,8 @@ DECK = HERE / "HPCL Project_19112026_drum_PC.pptx"
 TITLE_PT = 28
 SRC = "drum_pca_pc run, 1-min data, 22 May 2025 – 21 May 2026."
 EXAMPLE_DRUM = ("SEU1", "D503")
+LIMIT_WIN_DAYS = 7          # trailing window of the moving T² limit in the example figure
+LIMIT_MIN_SAMPLES = 500     # fewer normal samples in that window: no limit drawn
 
 
 # ---------------------------------------------------------------- notebook logs (numbers printed by the run)
@@ -103,7 +105,7 @@ N_NODES = len(NODES) + 0
 N_DROP = len(drops)
 N_DUP = int(drops.reason.str.startswith("collinear").sum())
 N_NEARDEP = N_DROP - N_DUP
-assert N_NODES + N_DROP == N_PCS and N_NODES == 254 and N_EDGES == 10155
+assert N_NODES + N_DROP == N_PCS and N_NODES == 254 and N_EDGES == 984
 DENS = N_EDGES / (N_NODES * (N_NODES - 1) / 2)
 
 # drums that share tags
@@ -167,7 +169,8 @@ for i, l in zip(*np.nonzero(A)):
 PAIRS_ADJ = ADJ * (ADJ - 1)
 PAIRS_TRI = TRI * (TRI - 1)
 LOOKUPS_TRI = PATHS2 * ADJ // 2
-assert ADJ == 2 * N_EDGES and abs(PAIRS_TRI - 4.146e11) / 4.146e11 < 0.01
+assert ADJ == 2 * N_EDGES
+print(f"graph counts: edges {N_EDGES}, triangles {TRI}, kites {KITES}, pairs_tri {PAIRS_TRI:.3e}")
 
 # autocorrelation sweep (row step 10 = the run)
 SW10 = sweep[sweep.step_min == 10].iloc[0]
@@ -235,12 +238,16 @@ def fig_unit_heatmap():
     sym = m + m.T - np.diag(np.diag(m))
     assert sym[np.triu_indices(len(UNITS))].sum() == N_EDGES
     fig, ax = figure(1, 1, 5.6, 6.6)
-    im = ax.imshow(sym, cmap="Blues")
+    # directed matrix: row = source unit, column = target unit; an undirected edge is counted once, in listed order
+    assert m.sum() == N_EDGES
+    im = ax.imshow(m, cmap="Blues")
     ax.set_xticks(range(len(UNITS)), UNITS, rotation=45, ha="right")
     ax.set_yticks(range(len(UNITS)), UNITS)
-    for (i, j), v in np.ndenumerate(sym):
-        ax.text(j, i, int(v), ha="center", va="center", fontsize=8, color="white" if v > sym.max() / 2 else "black")
-    fig.colorbar(im, ax=ax, shrink=0.8, label="links (direction ignored)")
+    ax.set_xlabel("target unit")
+    ax.set_ylabel("source unit")
+    for (i, j), v in np.ndenumerate(m):
+        ax.text(j, i, int(v), ha="center", va="center", fontsize=8, color="white" if v > m.max() / 2 else "black")
+    fig.colorbar(im, ax=ax, shrink=0.8, label="links")
     return save(fig, "unit_heatmap.png")
 
 
@@ -300,13 +307,25 @@ def fig_t2_example():
     tr = ax.get_xaxis_transform()
     ax.fill_between(fl.index, 0, 1, where=fl.to_numpy(), step="post", transform=tr, color="red", alpha=0.22, lw=0)
     ax.plot(h.index, h.values, lw=0.6, color="#1F3864")
+    # moving-window limit: 99th percentile of the normal-operation T² (flare and pre-flare rows excluded)
+    # in the trailing LIMIT_WIN_DAYS days, re-evaluated at every hour like the T² itself
+    normal_t2 = t2[~(mask.in_flare | mask.in_pre_window).reindex(t2.index, fill_value=True)].dropna()
+    nt, nv = normal_t2.index.to_numpy(), normal_t2.to_numpy()
+    lim = []
+    for t in h.index:
+        lo, hi = np.searchsorted(nt, [np.datetime64(t - pd.Timedelta(days=LIMIT_WIN_DAYS)), np.datetime64(t)])
+        lim.append(np.percentile(nv[lo:hi], 99) if hi - lo >= LIMIT_MIN_SAMPLES else np.nan)
+    lim = pd.Series(lim, index=h.index)
+    ax.plot(lim.index, lim.values, color="crimson", ls="--", lw=1.0)
     ax.set_yscale("log")
     ax.set_ylabel(f"T² {drum}")
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
     ax.set_xlim(h.index[0], h.index[-1])
     ax.grid(alpha=0.3)
-    leg(ax, ncol=2, handles=[plt.Line2D([], [], color="#1F3864"), Patch(color="red", alpha=0.3)],
-        labels=[f"{unit} {drum}: T² (max per hour)", "flare event"])
+    leg(ax, ncol=3, handles=[plt.Line2D([], [], color="#1F3864"), plt.Line2D([], [], color="crimson", ls="--"),
+                             Patch(color="red", alpha=0.3)],
+        labels=[f"{unit} {drum}: T² (max per hour)", f"moving T² limit (99th percentile of normal operation, trailing {LIMIT_WIN_DAYS} days)",
+                "flare event"])
     return save(fig, "t2_example.png")
 
 

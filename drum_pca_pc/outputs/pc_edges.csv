@@ -10,9 +10,9 @@ T4202_PC1,T4201_PC1,->,T4202,T4201,SEU3,SEU3,within unit
 D3209_PC1,T4201_PC1,->,D3209,T4201,SEU2,SEU3,cross unit
 RGC-B Discharge_PC1,T4201_PC1,->,RGC-B Discharge,T4201,ISOM,SEU3,cross unit
 Stripper_PC1,T4201_PC1,->,Stripper,T4201,ISOM,SEU3,cross unit
-K4101 (E) 1st Stage_PC1,T4201_PC1,->,K4101 (E) 1st Stage,T4201,PDA,SEU3,cross unit
 K4101 (E) 1st Stage_PC2,T4201_PC1,->,K4101 (E) 1st Stage,T4201,PDA,SEU3,cross unit
 V4121 overhead to atm_PC2,T4201_PC1,->,V4121 overhead to atm,T4201,PDA,SEU3,cross unit
+99C01A N2 to distance piece_PC1,T4201_PC1,->,99C01A N2 to distance piece,T4201,LOUP,SEU3,cross unit
 SECOND STAGE HDS COLD SEPARATOR DRUM_PC3,T4201_PC1,->,SECOND STAGE HDS COLD SEPARATOR DRUM,T4201,PG,SEU3,cross unit
 D/S of PIC4501_PC1,D4207_PC1,->,D/S of PIC4501,D4207,SEU3,SEU3,within unit
 D/S of PIC4501_PC2,D4207_PC1,->,D/S of PIC4501,D4207,SEU3,SEU3,within unit
@@ -26,15 +26,14 @@ SECOND STAGE HDS REACTOR_PC2,D4207_PC1,->,SECOND STAGE HDS REACTOR,D4207,PG,SEU3
 NGC A 1st Stage Discharge_PC1,D4207_PC1,->,NGC A 1st Stage Discharge,D4207,CCR,SEU3,cross unit
 LPG Vaporizer Overhead_PC1,D4207_PC1,->,LPG Vaporizer Overhead,D4207,CCR,SEU3,cross unit
 D/S of PIC4501_PC2,D4204_PC1,->,D/S of PIC4501,D4204,SEU3,SEU3,within unit
+K604 II stage_PC1,D4204_PC1,->,K604 II stage,D4204,SEU1,SEU3,cross unit
 D204_PC1,D4204_PC1,->,D204,D4204,SEU1,SEU3,cross unit
 C02B - MUG Discharge_PC1,D4204_PC1,->,C02B - MUG Discharge,D4204,DIU,SEU3,cross unit
-E23 - LP steam generator_PC1,D4204_PC1,->,E23 - LP steam generator,D4204,DIU,SEU3,cross unit
 RGC-A Discharge_PC1,D4204_PC1,->,RGC-A Discharge,D4204,ISOM,SEU3,cross unit
+Dip reflux drum_PC1,D4204_PC1,->,Dip reflux drum,D4204,ISOM,SEU3,cross unit
 99D07A_PC1,D4204_PC1,->,99D07A,D4204,LOUP,SEU3,cross unit
-AMINE ABSORBER_PC1,D4204_PC1,->,AMINE ABSORBER,D4204,PG,SEU3,cross unit
-FGDS (20T1)_PC2,D4204_PC1,->,FGDS (20T1),D4204,ISOM_3,SEU3,cross unit
 Fuel Gas Coalescer_PC2,D4204_PC1,->,Fuel Gas Coalescer,D4204,CCR,SEU3,cross unit
-Chiller Condenser E4091A(N)_PC1,D4204_PC1,->,Chiller Condenser E4091A(N),D4204,CCR,SEU3,cross unit
+Chiller Reciever D4092(R)_PC2,D4204_PC1,->,Chiller Reciever D4092(R),D4204,CCR,SEU3,cross unit
 D204_PC1,T4207_PC1,->,D204,T4207,SEU1,SEU3,cross unit
 D01 - Feed surge drum_PC1,T4207_PC1,->,D01 - Feed surge drum,T4207,DIU,SEU3,cross unit
 RGC-A Discharge_PC1,T4207_PC1,->,RGC-A Discharge,T4207,ISOM,SEU3,cross unit
@@ -87,14 +86,13 @@ NHT Feed Surge Drum_PC1,C4502 discharge_PC1,->,NHT Feed Surge Drum,C4502 dischar
 T4202_PC1,Stripper_PC1,->,T4202,Stripper,SEU3,ISOM,cross unit
 T4202_PC1,Reflux Drum 11-D-1_PC1,->,T4202,Reflux Drum 11-D-1,SEU3,CDU,cross unit
 FIL-01A/B Feed Filter_PC1,V4301_PC1,->,FIL-01A/B Feed Filter,V4301,DIU,SEU3,cross unit
-DRYERS REGENERANT DEGASSER ( 103-D-2015 )_PC1,V4301_PC1,->,DRYERS REGENERANT DEGASSER ( 103-D-2015 ),V4301,ISOM,SEU3,cross unit
 V4301_PC1,V4121 overhead to atm_PC2,->,V4301,V4121 overhead to atm,SEU3,PDA,cross unit
 99C02A Suction_PC2,V4301_PC1,->,99C02A Suction,V4301,LOUP,SEU3,cross unit
 V4301_PC1,SHU REACTOR_PC2,->,V4301,SHU REACTOR,SEU3,PG,cross unit
 SPLITTER REFLUX DRUM_PC1,V4301_PC1,->,SPLITTER REFLUX DRUM,V4301,PG,SEU3,cross unit
 RECYCLE COMPRESSORS_PC1,V4301_PC1,->,RECYCLE COMPRESSORS,V4301,PG,SEU3,cross unit
 14D1X overhead drum_PC1,V4301_PC1,->,14D1X overhead drum,V4301,ISOM_3,SEU3,cross unit
-LPG Vaporizer Overhead_PC2,V4301_PC1,->,LPG Vaporizer Overhead,V4301,CCR,SEU3,cross unit
+V4301_PC1,LPG Vaporizer Overhead_PC2,->,V4301,LPG Vaporizer Overhead,SEU3,CCR,cross unit
 PIC3501 discharge_PC1,D/S of PIC4501_PC1,->,PIC3501 discharge,D/S of PIC4501,SEU2,SEU3,cross unit
 C4105 overhead_PC2,D/S of PIC4501_PC1,->,C4105 overhead,D/S of PIC4501,PDA,SEU3,cross unit
 Fuel Gas Coalescer_PC1,D/S of PIC4501_PC1,->,Fuel Gas Coalescer,D/S of PIC4501,CCR,SEU3,cross unit
@@ -183,6 +181,7 @@ T3203 Vapour Line_PC1,D3209_PC1,->,T3203 Vapour Line,D3209,SEU2,SEU2,within unit
 T3202 Vapour Line_PC1,D3209_PC1,->,T3202 Vapour Line,D3209,SEU2,SEU2,within unit
 T03 - Stripped gas amine absorber_PC1,D3209_PC1,->,T03 - Stripped gas amine absorber,D3209,DIU,SEU2,cross unit
 V4121 overhead to atm_PC2,D3209_PC1,->,V4121 overhead to atm,D3209,PDA,SEU2,cross unit
+C4105 overhead_PC1,D3209_PC1,->,C4105 overhead,D3209,PDA,SEU2,cross unit
 C4105 overhead_PC2,D3209_PC1,->,C4105 overhead,D3209,PDA,SEU2,cross unit
 V4108 (N)_PC2,D3209_PC1,->,V4108 (N),D3209,PDA,SEU2,cross unit
 99AFC03A/B/C/D_PC1,D3209_PC1,->,99AFC03A/B/C/D,D3209,LOUP,SEU2,cross unit
@@ -200,8 +199,6 @@ C02A - MUG Discharge_PC1,T3201 Top_PC1,->,C02A - MUG Discharge,T3201 Top,DIU,SEU
 RGC-B Discharge_PC2,T3201 Top_PC1,->,RGC-B Discharge,T3201 Top,ISOM,SEU2,cross unit
 Dip reflux drum_PC1,T3201 Top_PC1,->,Dip reflux drum,T3201 Top,ISOM,SEU2,cross unit
 103-E-2004 tube side inlet (MP Steam)_PC1,T3201 Top_PC1,->,103-E-2004 tube side inlet (MP Steam),T3201 Top,ISOM,SEU2,cross unit
-C4103 overhead_PC1,T3201 Top_PC1,->,C4103 overhead,T3201 Top,PDA,SEU2,cross unit
-C4103 overhead_PC2,T3201 Top_PC1,->,C4103 overhead,T3201 Top,PDA,SEU2,cross unit
 99C01A_PC1,T3201 Top_PC1,->,99C01A,T3201 Top,LOUP,SEU2,cross unit
 99AFC06A/B_PC1,T3201 Top_PC1,->,99AFC06A/B,T3201 Top,LOUP,SEU2,cross unit
 14D5X overhead drum_PC1,T3201 Top_PC1,->,14D5X overhead drum,T3201 Top,ISOM_3,SEU2,cross unit
@@ -240,6 +237,7 @@ E4117A SCW return header_PC2,D3213_PC1,->,E4117A SCW return header,D3213,PDA,SEU
 FGDS (20T1)_PC1,D3213_PC1,->,FGDS (20T1),D3213,ISOM_3,SEU2,cross unit
 Chiller Compressor B Primary Oil Separator_PC1,D3213_PC1,->,Chiller Compressor B Primary Oil Separator,D3213,CCR,SEU2,cross unit
 P4121E balancing line_PC2,PIC3501 discharge_PC1,->,P4121E balancing line,PIC3501 discharge,PDA,SEU2,cross unit
+C4105 overhead_PC1,PIC3501 discharge_PC1,->,C4105 overhead,PIC3501 discharge,PDA,SEU2,cross unit
 SHU FEED SURGE DRUM_PC2,PIC3501 discharge_PC1,->,SHU FEED SURGE DRUM,PIC3501 discharge,PG,SEU2,cross unit
 RECYCLE COMPRESSOR DRUM_PC1,PIC3501 discharge_PC1,->,RECYCLE COMPRESSOR DRUM,PIC3501 discharge,PG,SEU2,cross unit
 14D4X Overhead drum_PC2,PIC3501 discharge_PC1,->,14D4X Overhead drum,PIC3501 discharge,ISOM_3,SEU2,cross unit
@@ -297,15 +295,17 @@ Amine tower 24-T-1005 O/H (East)_PC1,D02 - Cold Separator_PC2,->,Amine tower 24-
 T03 - Stripped gas amine absorber_PC1,T02 - Stripper overhead_PC1,->,T03 - Stripped gas amine absorber,T02 - Stripper overhead,DIU,DIU,within unit
 D05 - Hydrogen KOD_PC1,T02 - Stripper overhead_PC1,->,D05 - Hydrogen KOD,T02 - Stripper overhead,DIU,DIU,within unit
 DEISOHEXANIZER REFLUX DRUM ( 103-D-2006 )_PC1,T02 - Stripper overhead_PC1,->,DEISOHEXANIZER REFLUX DRUM ( 103-D-2006 ),T02 - Stripper overhead,ISOM,DIU,cross unit
+E23 - LP steam generator_PC1,T03 - Stripped gas amine absorber_PC1,->,E23 - LP steam generator,T03 - Stripped gas amine absorber,DIU,DIU,within unit
+D19 - Flush oil drum_PC2,T03 - Stripped gas amine absorber_PC1,->,D19 - Flush oil drum,T03 - Stripped gas amine absorber,DIU,DIU,within unit
 RGC-B Discharge_PC2,T03 - Stripped gas amine absorber_PC1,->,RGC-B Discharge,T03 - Stripped gas amine absorber,ISOM,DIU,cross unit
 AMINE ABSORBER_PC1,T03 - Stripped gas amine absorber_PC1,->,AMINE ABSORBER,T03 - Stripped gas amine absorber,PG,DIU,cross unit
 Chiller Compressor B Primary Oil Separator_PC1,T03 - Stripped gas amine absorber_PC1,->,Chiller Compressor B Primary Oil Separator,T03 - Stripped gas amine absorber,CCR,DIU,cross unit
-Chiller Condenser E4091A(N)_PC1,T03 - Stripped gas amine absorber_PC1,->,Chiller Condenser E4091A(N),T03 - Stripped gas amine absorber,CCR,DIU,cross unit
 D05 - Hydrogen KOD_PC1,Product diesel coalescer_PC1,->,D05 - Hydrogen KOD,Product diesel coalescer,DIU,DIU,within unit
 D19 - Flush oil drum_PC1,Product diesel coalescer_PC1,->,D19 - Flush oil drum,Product diesel coalescer,DIU,DIU,within unit
 D19 - Flush oil drum_PC2,Product diesel coalescer_PC1,->,D19 - Flush oil drum,Product diesel coalescer,DIU,DIU,within unit
 Separator_PC1,Product diesel coalescer_PC1,->,Separator,Product diesel coalescer,ISOM,DIU,cross unit
 103-E-2004 tube side inlet (MP Steam)_PC2,Product diesel coalescer_PC1,->,103-E-2004 tube side inlet (MP Steam),Product diesel coalescer,ISOM,DIU,cross unit
+C4105 overhead_PC1,Product diesel coalescer_PC1,->,C4105 overhead,Product diesel coalescer,PDA,DIU,cross unit
 99C02A Discharge_PC1,Product diesel coalescer_PC1,->,99C02A Discharge,Product diesel coalescer,LOUP,DIU,cross unit
 SHU FEED SURGE DRUM_PC2,Product diesel coalescer_PC1,->,SHU FEED SURGE DRUM,Product diesel coalescer,PG,DIU,cross unit
 Wet Gas compressor (14-C-2)_PC1,Product diesel coalescer_PC1,->,Wet Gas compressor (14-C-2),Product diesel coalescer,ISOM_3,DIU,cross unit
@@ -319,15 +319,17 @@ MUG-A 2nd stage discharge_PC1,C02A - MUG Discharge_PC1,->,MUG-A 2nd stage discha
 C4103 overhead_PC2,C02A - MUG Discharge_PC1,->,C4103 overhead,C02A - MUG Discharge,PDA,DIU,cross unit
 99D02_PC1,C02A - MUG Discharge_PC1,->,99D02,C02A - MUG Discharge,LOUP,DIU,cross unit
 SPLITTER POST CONDENSER_PC2,C02A - MUG Discharge_PC1,->,SPLITTER POST CONDENSER,C02A - MUG Discharge,PG,DIU,cross unit
+NSU Reflux Drum_PC1,C02A - MUG Discharge_PC1,->,NSU Reflux Drum,C02A - MUG Discharge,CCR,DIU,cross unit
 RECYCLE COMPRESSOR DRUM_PC1,C02B - MUG Discharge_PC1,->,RECYCLE COMPRESSOR DRUM,C02B - MUG Discharge,PG,DIU,cross unit
 RECYCLE COMPRESSOR DRUM_PC2,C02B - MUG Discharge_PC1,->,RECYCLE COMPRESSOR DRUM,C02B - MUG Discharge,PG,DIU,cross unit
 Fuel gas mixing drum to Header_PC2,C02B - MUG Discharge_PC1,->,Fuel gas mixing drum to Header,C02B - MUG Discharge,CCR,DIU,cross unit
 CAUSTIC SCRUBBER ( 103-T-2004 )_PC1,E23 - LP steam generator_PC1,->,CAUSTIC SCRUBBER ( 103-T-2004 ),E23 - LP steam generator,ISOM,DIU,cross unit
-K4101 (E) 1st Stage_PC1,E23 - LP steam generator_PC1,->,K4101 (E) 1st Stage,E23 - LP steam generator,PDA,DIU,cross unit
 K4101 (E) 1st Stage_PC2,E23 - LP steam generator_PC1,->,K4101 (E) 1st Stage,E23 - LP steam generator,PDA,DIU,cross unit
+C4103 overhead_PC2,E23 - LP steam generator_PC1,->,C4103 overhead,E23 - LP steam generator,PDA,DIU,cross unit
+P-4120A (W)_PC1,E23 - LP steam generator_PC1,->,P-4120A (W),E23 - LP steam generator,PDA,DIU,cross unit
 99D02_PC1,E23 - LP steam generator_PC1,->,99D02,E23 - LP steam generator,LOUP,DIU,cross unit
 99D05_PC2,E23 - LP steam generator_PC1,->,99D05,E23 - LP steam generator,LOUP,DIU,cross unit
-SHU FEED SURGE DRUM_PC1,E23 - LP steam generator_PC1,->,SHU FEED SURGE DRUM,E23 - LP steam generator,PG,DIU,cross unit
+SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC3,E23 - LP steam generator_PC1,->,SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG.,E23 - LP steam generator,PG,DIU,cross unit
 NSU Tower Overhead_PC1,E23 - LP steam generator_PC1,->,NSU Tower Overhead,E23 - LP steam generator,CCR,DIU,cross unit
 Chiller Compressor B Primary Oil Separator_PC1,E23 - LP steam generator_PC1,->,Chiller Compressor B Primary Oil Separator,E23 - LP steam generator,CCR,DIU,cross unit
 17T1 O/H Line_PC1,E23 - LP steam generator_PC1,->,17T1 O/H Line,E23 - LP steam generator,CDU,DIU,cross unit
@@ -337,7 +339,6 @@ DRYERS REGENERANT DEGASSER ( 103-D-2015 )_PC1,D19 - Flush oil drum_PC1,->,DRYERS
 99D07B_PC1,D19 - Flush oil drum_PC1,->,99D07B,D19 - Flush oil drum,LOUP,DIU,cross unit
 SPLITTER POST CONDENSER_PC2,D19 - Flush oil drum_PC1,->,SPLITTER POST CONDENSER,D19 - Flush oil drum,PG,DIU,cross unit
 14D5X overhead drum_PC1,D19 - Flush oil drum_PC1,->,14D5X overhead drum,D19 - Flush oil drum,ISOM_3,DIU,cross unit
-MUG-A 1st stage discharge_PC1,D19 - Flush oil drum_PC2,->,MUG-A 1st stage discharge,D19 - Flush oil drum,ISOM,DIU,cross unit
 E4111C (E)_PC1,D19 - Flush oil drum_PC2,->,E4111C (E),D19 - Flush oil drum,PDA,DIU,cross unit
 99C02B Suction_PC2,D19 - Flush oil drum_PC2,->,99C02B Suction,D19 - Flush oil drum,LOUP,DIU,cross unit
 NSU Tower Overhead_PC1,D19 - Flush oil drum_PC2,->,NSU Tower Overhead,D19 - Flush oil drum,CCR,DIU,cross unit
@@ -391,6 +392,7 @@ Amine tower 24-T-1005 O/H (East)_PC1,RGC-A Discharge_PC2,->,Amine tower 24-T-100
 T-2001 NAPHTHA STABILIZER_PC1,RGC-B Discharge_PC1,->,T-2001 NAPHTHA STABILIZER,RGC-B Discharge,DHT,ISOM,cross unit
 STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1,RGC-B Discharge_PC2,->,STABILIZER REFLUX DRUM ( 103-D-2005 ),RGC-B Discharge,ISOM,ISOM,within unit
 C4120 overhead_PC2,RGC-B Discharge_PC2,->,C4120 overhead,RGC-B Discharge,PDA,ISOM,cross unit
+C4105 overhead_PC1,RGC-B Discharge_PC2,->,C4105 overhead,RGC-B Discharge,PDA,ISOM,cross unit
 SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC2,RGC-B Discharge_PC2,->,SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG.,RGC-B Discharge,PG,ISOM,cross unit
 T-2001 NAPHTHA STABILIZER_PC1,RGC-B Discharge_PC2,->,T-2001 NAPHTHA STABILIZER,RGC-B Discharge,DHT,ISOM,cross unit
 NHT RGC A Discharge_PC2,RGC-B Discharge_PC2,->,NHT RGC A Discharge,RGC-B Discharge,CCR,ISOM,cross unit
@@ -400,8 +402,8 @@ P4110A/B D/C_PC1,Stripper_PC1,->,P4110A/B D/C,Stripper,PDA,ISOM,cross unit
 E4117A SCW return header_PC2,Stripper_PC1,->,E4117A SCW return header,Stripper,PDA,ISOM,cross unit
 SECOND STAGE HDS REACTOR_PC2,Stripper_PC1,->,SECOND STAGE HDS REACTOR,Stripper,PG,ISOM,cross unit
 SECOND STAGE HDS COLD SEPARATOR DRUM_PC2,Stripper_PC1,->,SECOND STAGE HDS COLD SEPARATOR DRUM,Stripper,PG,ISOM,cross unit
-Dethaniser stripper (14T5)_PC1,Stripper_PC1,->,Dethaniser stripper (14T5),Stripper,ISOM_3,ISOM,cross unit
 Chiller Compressor B Primary Oil Separator_PC1,Stripper_PC1,->,Chiller Compressor B Primary Oil Separator,Stripper,CCR,ISOM,cross unit
+Chiller Condenser E4091B(N)_PC1,Stripper_PC1,->,Chiller Condenser E4091B(N),Stripper,CCR,ISOM,cross unit
 Nap Stabilizer Ovhd_PC1,Stripper_PC1,->,Nap Stabilizer Ovhd,Stripper,CDU,ISOM,cross unit
 11D6 LPG Reflux DRUM_PC1,Stripper_PC1,->,11D6 LPG Reflux DRUM,Stripper,CDU,ISOM,cross unit
 HYDROGENATION REACTOR FLASH DRUM ( 103-D-2004 )_PC2,Stripper_PC2,->,HYDROGENATION REACTOR FLASH DRUM ( 103-D-2004 ),Stripper,ISOM,ISOM,within unit
@@ -421,6 +423,7 @@ DEISOHEXANIZER REFLUX DRUM ( 103-D-2006 )_PC1,ISOM FSD_PC2,->,DEISOHEXANIZER REF
 99D07B_PC1,ISOM FSD_PC2,->,99D07B,ISOM FSD,LOUP,ISOM,cross unit
 SPLITTER POST CONDENSER_PC1,ISOM FSD_PC2,->,SPLITTER POST CONDENSER,ISOM FSD,PG,ISOM,cross unit
 SPLITTER POST CONDENSER_PC2,ISOM FSD_PC2,->,SPLITTER POST CONDENSER,ISOM FSD,PG,ISOM,cross unit
+Fuel Gas Coalescer_PC2,ISOM FSD_PC2,->,Fuel Gas Coalescer,ISOM FSD,CCR,ISOM,cross unit
 102FIL4053N Hydrogen Filter_PC2,ISOM FSD_PC2,->,102FIL4053N Hydrogen Filter,ISOM FSD,CCR,ISOM,cross unit
 MUG-B 2nd stage discharge_PC1,Dip reflux drum_PC1,->,MUG-B 2nd stage discharge,Dip reflux drum,ISOM,ISOM,within unit
 MUG-A 1st stage discharge_PC1,Dip reflux drum_PC1,->,MUG-A 1st stage discharge,Dip reflux drum,ISOM,ISOM,within unit
@@ -455,6 +458,7 @@ ISOMERISATION REACTOR ( 103-R-2002 ) outlet_PC1,103-E-2002 Tube side outlet (DIH
 STABILIZER BOTTOM CHLORIDE GUARD BED ( 103-D-2016)_PC1,103-E-2002 Tube side outlet (DIH recycle)_PC1,->,STABILIZER BOTTOM CHLORIDE GUARD BED ( 103-D-2016),103-E-2002 Tube side outlet (DIH recycle),ISOM,ISOM,within unit
 DEISOHEXANIZER ( 103-T-2002 )_PC1,103-E-2002 Tube side outlet (DIH recycle)_PC1,->,DEISOHEXANIZER ( 103-T-2002 ),103-E-2002 Tube side outlet (DIH recycle),ISOM,ISOM,within unit
 DEISOHEXANIZER REFLUX DRUM ( 103-D-2006 )_PC1,103-E-2002 Tube side outlet (DIH recycle)_PC1,->,DEISOHEXANIZER REFLUX DRUM ( 103-D-2006 ),103-E-2002 Tube side outlet (DIH recycle),ISOM,ISOM,within unit
+C4103 overhead_PC1,103-E-2002 Tube side outlet (DIH recycle)_PC1,->,C4103 overhead,103-E-2002 Tube side outlet (DIH recycle),PDA,ISOM,cross unit
 Dethaniser absorber (14T4)_PC1,103-E-2002 Tube side outlet (DIH recycle)_PC1,->,Dethaniser absorber (14T4),103-E-2002 Tube side outlet (DIH recycle),ISOM_3,ISOM,cross unit
 NSU Tower Overhead_PC1,103-E-2002 Tube side outlet (DIH recycle)_PC1,->,NSU Tower Overhead,103-E-2002 Tube side outlet (DIH recycle),CCR,ISOM,cross unit
 DEISOHEXANIZER ( 103-T-2002 )_PC1,103-E-2004 tube side inlet (MP Steam)_PC1,->,DEISOHEXANIZER ( 103-T-2002 ),103-E-2004 tube side inlet (MP Steam),ISOM,ISOM,within unit
@@ -501,10 +505,8 @@ DEISOHEXANIZER ( 103-T-2002 )_PC1,STABILIZER BOTTOM CHLORIDE GUARD BED ( 103-D-2
 STABILIZER BOTTOM CHLORIDE GUARD BED ( 103-D-2016)_PC1,CAUSTIC SCRUBBER ( 103-T-2004 )_PC1,->,STABILIZER BOTTOM CHLORIDE GUARD BED ( 103-D-2016),CAUSTIC SCRUBBER ( 103-T-2004 ),ISOM,ISOM,within unit
 Debutaniser_PC1,STABILIZER BOTTOM CHLORIDE GUARD BED ( 103-D-2016)_PC1,->,Debutaniser,STABILIZER BOTTOM CHLORIDE GUARD BED ( 103-D-2016),ISOM_3,ISOM,cross unit
 DEISOHEXANIZER REFLUX DRUM ( 103-D-2006 )_PC1,STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1,->,DEISOHEXANIZER REFLUX DRUM ( 103-D-2006 ),STABILIZER REFLUX DRUM ( 103-D-2005 ),ISOM,ISOM,within unit
-K4101 (E) 1st Stage_PC1,STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1,->,K4101 (E) 1st Stage,STABILIZER REFLUX DRUM ( 103-D-2005 ),PDA,ISOM,cross unit
 K4101 (E) 1st Stage_PC2,STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1,->,K4101 (E) 1st Stage,STABILIZER REFLUX DRUM ( 103-D-2005 ),PDA,ISOM,cross unit
-GASOLINE SPLITTER_PC1,STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1,->,GASOLINE SPLITTER,STABILIZER REFLUX DRUM ( 103-D-2005 ),PG,ISOM,cross unit
-Dethaniser stripper (14T5)_PC1,STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1,->,Dethaniser stripper (14T5),STABILIZER REFLUX DRUM ( 103-D-2005 ),ISOM_3,ISOM,cross unit
+C4103 overhead_PC2,STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1,->,C4103 overhead,STABILIZER REFLUX DRUM ( 103-D-2005 ),PDA,ISOM,cross unit
 14D4X Overhead drum_PC2,STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1,->,14D4X Overhead drum,STABILIZER REFLUX DRUM ( 103-D-2005 ),ISOM_3,ISOM,cross unit
 NSU Feed Surge Drum_PC2,STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1,->,NSU Feed Surge Drum,STABILIZER REFLUX DRUM ( 103-D-2005 ),CCR,ISOM,cross unit
 NSU Tower Overhead_PC1,STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1,->,NSU Tower Overhead,STABILIZER REFLUX DRUM ( 103-D-2005 ),CCR,ISOM,cross unit
@@ -521,13 +523,14 @@ DRYERS REGENERATION SUPERHEATER ( 103-F-2001 ) outlet_PC1,DRYERS REGENERANT VAPO
 DRYERS REGENERANT VAPORIZER ( 103-E-2020 )_PC1,DRYERS REGENERANT DEGASSER ( 103-D-2015 )_PC1,->,DRYERS REGENERANT VAPORIZER ( 103-E-2020 ),DRYERS REGENERANT DEGASSER ( 103-D-2015 ),ISOM,ISOM,within unit
 DRYERS REGENERANT VAPORIZER ( 103-E-2020 )_PC1,SPLITTER REFLUX DRUM_PC2,->,DRYERS REGENERANT VAPORIZER ( 103-E-2020 ),SPLITTER REFLUX DRUM,ISOM,PG,cross unit
 99D07B_PC1,DRYERS REGENERANT DEGASSER ( 103-D-2015 )_PC1,->,99D07B,DRYERS REGENERANT DEGASSER ( 103-D-2015 ),LOUP,ISOM,cross unit
+Chiller Condenser E4091B(N)_PC1,DRYERS REGENERANT DEGASSER ( 103-D-2015 )_PC1,->,Chiller Condenser E4091B(N),DRYERS REGENERANT DEGASSER ( 103-D-2015 ),CCR,ISOM,cross unit
 RECYCLE COMPRESSOR DRUM_PC2,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 )_PC1,->,RECYCLE COMPRESSOR DRUM,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 ),PG,ISOM,cross unit
 FUEL GAS KNOCKOUT DRUM_PC1,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 )_PC1,->,FUEL GAS KNOCKOUT DRUM,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 ),PG,ISOM,cross unit
 FUEL GAS KNOCKOUT DRUM ( 103-D-3001 )_PC1,Fuel Gas Coalescer_PC2,->,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 ),Fuel Gas Coalescer,ISOM,CCR,cross unit
 Fuel gas mixing drum to Header_PC1,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 )_PC1,->,Fuel gas mixing drum to Header,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 ),CCR,ISOM,cross unit
 Fuel gas mixing drum to Header_PC2,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 )_PC1,->,Fuel gas mixing drum to Header,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 ),CCR,ISOM,cross unit
-K4101 (E) 1st Stage_PC1,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 )_PC2,->,K4101 (E) 1st Stage,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 ),PDA,ISOM,cross unit
 E4117A SCW return header_PC2,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 )_PC2,->,E4117A SCW return header,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 ),PDA,ISOM,cross unit
+SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC3,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 )_PC2,->,SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG.,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 ),PG,ISOM,cross unit
 FUEL GAS KNOCKOUT DRUM_PC2,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 )_PC2,->,FUEL GAS KNOCKOUT DRUM,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 ),PG,ISOM,cross unit
 FUEL GAS KNOCKOUT DRUM ( 103-D-3001 )_PC2,Fuel gas mixing drum overhead_PC2,->,FUEL GAS KNOCKOUT DRUM ( 103-D-3001 ),Fuel gas mixing drum overhead,ISOM,CCR,cross unit
 P4106 Dosing pump_PC2,P4121E balancing line_PC1,->,P4106 Dosing pump,P4121E balancing line,PDA,PDA,within unit
@@ -543,16 +546,10 @@ P-4120A (W)_PC1,P4121E balancing line_PC2,->,P-4120A (W),P4121E balancing line,P
 99C01A_PC1,P4121E balancing line_PC2,->,99C01A,P4121E balancing line,LOUP,PDA,cross unit
 SHU FEED SURGE DRUM_PC1,P4121E balancing line_PC2,->,SHU FEED SURGE DRUM,P4121E balancing line,PG,PDA,cross unit
 LPG Chloride Treater 102D2006A_PC1,P4121E balancing line_PC2,->,LPG Chloride Treater 102D2006A,P4121E balancing line,CCR,PDA,cross unit
-V4121 overhead to atm_PC2,K4101 (E) 1st Stage_PC1,->,V4121 overhead to atm,K4101 (E) 1st Stage,PDA,PDA,within unit
-C4103 overhead_PC1,K4101 (E) 1st Stage_PC1,->,C4103 overhead,K4101 (E) 1st Stage,PDA,PDA,within unit
-C4103 overhead_PC2,K4101 (E) 1st Stage_PC1,->,C4103 overhead,K4101 (E) 1st Stage,PDA,PDA,within unit
-99C01A N2 to distance piece_PC1,K4101 (E) 1st Stage_PC1,->,99C01A N2 to distance piece,K4101 (E) 1st Stage,LOUP,PDA,cross unit
-SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC3,K4101 (E) 1st Stage_PC1,->,SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG.,K4101 (E) 1st Stage,PG,PDA,cross unit
-C4103 overhead_PC1,K4101 (E) 1st Stage_PC2,->,C4103 overhead,K4101 (E) 1st Stage,PDA,PDA,within unit
+C4105 overhead_PC1,K4101 (E) 1st Stage_PC2,->,C4105 overhead,K4101 (E) 1st Stage,PDA,PDA,within unit
 C4105 overhead_PC2,K4101 (E) 1st Stage_PC2,->,C4105 overhead,K4101 (E) 1st Stage,PDA,PDA,within unit
 E4111C (E)_PC1,K4101 (E) 1st Stage_PC2,->,E4111C (E),K4101 (E) 1st Stage,PDA,PDA,within unit
 P-4120A (W)_PC1,K4101 (E) 1st Stage_PC2,->,P-4120A (W),K4101 (E) 1st Stage,PDA,PDA,within unit
-SHU REACTOR_PC2,K4101 (E) 1st Stage_PC2,->,SHU REACTOR,K4101 (E) 1st Stage,PG,PDA,cross unit
 Stabilizer 102T2001(M) Overhead line_PC1,K4101 (E) 1st Stage_PC2,->,Stabilizer 102T2001(M) Overhead line,K4101 (E) 1st Stage,CCR,PDA,cross unit
 C4103 overhead_PC1,P4106 Dosing pump_PC1,->,C4103 overhead,P4106 Dosing pump,PDA,PDA,within unit
 C4103 overhead_PC2,P4106 Dosing pump_PC1,->,C4103 overhead,P4106 Dosing pump,PDA,PDA,within unit
@@ -565,16 +562,16 @@ Nap Stabilizer Ovhd_PC1,P4106 Dosing pump_PC1,->,Nap Stabilizer Ovhd,P4106 Dosin
 C4103 overhead_PC2,P4106 Dosing pump_PC2,->,C4103 overhead,P4106 Dosing pump,PDA,PDA,within unit
 C4104 overhead_PC1,P4106 Dosing pump_PC2,->,C4104 overhead,P4106 Dosing pump,PDA,PDA,within unit
 C4120 overhead_PC1,P4106 Dosing pump_PC2,->,C4120 overhead,P4106 Dosing pump,PDA,PDA,within unit
-E4106_PC2,P4106 Dosing pump_PC2,->,E4106,P4106 Dosing pump,PDA,PDA,within unit
 99D05_PC2,P4106 Dosing pump_PC2,->,99D05,P4106 Dosing pump,LOUP,PDA,cross unit
 SECOND STAGE HDS REACTOR_PC2,P4106 Dosing pump_PC2,->,SECOND STAGE HDS REACTOR,P4106 Dosing pump,PG,PDA,cross unit
 Chiller Compressor B Primary Oil Separator_PC2,P4106 Dosing pump_PC2,->,Chiller Compressor B Primary Oil Separator,P4106 Dosing pump,CCR,PDA,cross unit
+C4103 overhead_PC1,V4121 overhead to atm_PC1,->,C4103 overhead,V4121 overhead to atm,PDA,PDA,within unit
+C4103 overhead_PC2,V4121 overhead to atm_PC1,->,C4103 overhead,V4121 overhead to atm,PDA,PDA,within unit
 C4120 overhead_PC1,V4121 overhead to atm_PC1,->,C4120 overhead,V4121 overhead to atm,PDA,PDA,within unit
 P-4121A (W)_PC2,V4121 overhead to atm_PC1,->,P-4121A (W),V4121 overhead to atm,PDA,PDA,within unit
 99P02B LO header_PC1,V4121 overhead to atm_PC1,->,99P02B LO header,V4121 overhead to atm,LOUP,PDA,cross unit
 99C01A N2 to distance piece_PC1,V4121 overhead to atm_PC1,->,99C01A N2 to distance piece,V4121 overhead to atm,LOUP,PDA,cross unit
 FUEL GAS KNOCKOUT DRUM_PC1,V4121 overhead to atm_PC1,->,FUEL GAS KNOCKOUT DRUM,V4121 overhead to atm,PG,PDA,cross unit
-NSU Tower Overhead_PC1,V4121 overhead to atm_PC1,->,NSU Tower Overhead,V4121 overhead to atm,CCR,PDA,cross unit
 C4120 overhead_PC1,V4121 overhead to atm_PC2,->,C4120 overhead,V4121 overhead to atm,PDA,PDA,within unit
 P-4120A (W)_PC1,V4121 overhead to atm_PC2,->,P-4120A (W),V4121 overhead to atm,PDA,PDA,within unit
 SHU REACTOR_PC2,V4121 overhead to atm_PC2,->,SHU REACTOR,V4121 overhead to atm,PG,PDA,cross unit
@@ -582,12 +579,16 @@ Dethaniser absorber (14T4)_PC1,V4121 overhead to atm_PC2,->,Dethaniser absorber 
 19T4 O/H Line (caustic Tower) LPG Trtg_PC1,V4121 overhead to atm_PC2,->,19T4 O/H Line (caustic Tower) LPG Trtg,V4121 overhead to atm,ISOM_3,PDA,cross unit
 LPG Chloride Treater 102D2006A_PC1,V4121 overhead to atm_PC2,->,LPG Chloride Treater 102D2006A,V4121 overhead to atm,CCR,PDA,cross unit
 LPG Vaporizer Overhead_PC2,V4121 overhead to atm_PC2,->,LPG Vaporizer Overhead,V4121 overhead to atm,CCR,PDA,cross unit
+C4105 overhead_PC1,C4103 overhead_PC1,->,C4105 overhead,C4103 overhead,PDA,PDA,within unit
+C4105 overhead_PC2,C4103 overhead_PC1,->,C4105 overhead,C4103 overhead,PDA,PDA,within unit
 E4114 SCW Return header_PC1,C4103 overhead_PC1,->,E4114 SCW Return header,C4103 overhead,PDA,PDA,within unit
-C4103 overhead_PC1,14D1X overhead drum_PC1,->,C4103 overhead,14D1X overhead drum,PDA,ISOM_3,cross unit
+14D1X overhead drum_PC1,C4103 overhead_PC1,->,14D1X overhead drum,C4103 overhead,ISOM_3,PDA,cross unit
 Amine tower 24-T-1005 O/H (East)_PC1,C4103 overhead_PC1,->,Amine tower 24-T-1005 O/H (East),C4103 overhead,CDU,PDA,cross unit
 C4120 overhead_PC2,C4103 overhead_PC2,->,C4120 overhead,C4103 overhead,PDA,PDA,within unit
+C4105 overhead_PC1,C4103 overhead_PC2,->,C4105 overhead,C4103 overhead,PDA,PDA,within unit
 C4105 overhead_PC2,C4103 overhead_PC2,->,C4105 overhead,C4103 overhead,PDA,PDA,within unit
 E4114 SCW Return header_PC1,C4103 overhead_PC2,->,E4114 SCW Return header,C4103 overhead,PDA,PDA,within unit
+99AFC06A/B_PC1,C4103 overhead_PC2,->,99AFC06A/B,C4103 overhead,LOUP,PDA,cross unit
 14D1X overhead drum_PC1,C4103 overhead_PC2,->,14D1X overhead drum,C4103 overhead,ISOM_3,PDA,cross unit
 P4121 D/C_PC1,C4104 overhead_PC1,->,P4121 D/C,C4104 overhead,PDA,PDA,within unit
 P4110A/B D/C_PC1,C4104 overhead_PC1,->,P4110A/B D/C,C4104 overhead,PDA,PDA,within unit
@@ -605,8 +606,10 @@ P-4120A (W)_PC1,C4120 overhead_PC2,->,P-4120A (W),C4120 overhead,PDA,PDA,within 
 P-4120A (W)_PC2,C4120 overhead_PC2,->,P-4120A (W),C4120 overhead,PDA,PDA,within unit
 99C01B_PC1,C4120 overhead_PC2,->,99C01B,C4120 overhead,LOUP,PDA,cross unit
 Main tower 11-T-1(N) Ovhd_PC1,C4120 overhead_PC2,->,Main tower 11-T-1(N) Ovhd,C4120 overhead,CDU,PDA,cross unit
+C4105 overhead_PC1,P4121 D/C_PC1,->,C4105 overhead,P4121 D/C,PDA,PDA,within unit
 99C01A AOP LUBE OIL SYSTEM_PC1,P4121 D/C_PC1,->,99C01A AOP LUBE OIL SYSTEM,P4121 D/C,LOUP,PDA,cross unit
 19T4 O/H Line (caustic Tower) LPG Trtg_PC1,P4121 D/C_PC1,->,19T4 O/H Line (caustic Tower) LPG Trtg,P4121 D/C,ISOM_3,PDA,cross unit
+C4105 overhead_PC1,NHT RGC A Discharge_PC2,--,C4105 overhead,NHT RGC A Discharge,PDA,CCR,cross unit
 V4108 (N)_PC2,E4117A SCW return header_PC2,->,V4108 (N),E4117A SCW return header,PDA,PDA,within unit
 E4111C (E)_PC1,P4110A/B D/C_PC1,->,E4111C (E),P4110A/B D/C,PDA,PDA,within unit
 H2S STRIPPER_PC1,P4110A/B D/C_PC1,->,H2S STRIPPER,P4110A/B D/C,PG,PDA,cross unit
@@ -629,6 +632,7 @@ P-4121A (W)_PC2,E4106_PC2,->,P-4121A (W),E4106,PDA,PDA,within unit
 99C01A_PC1,E4106_PC2,->,99C01A,E4106,LOUP,PDA,cross unit
 99P11A LO header_PC1,E4106_PC2,->,99P11A LO header,E4106,LOUP,PDA,cross unit
 SPLITTER POST CONDENSER_PC2,E4106_PC2,->,SPLITTER POST CONDENSER,E4106,PG,PDA,cross unit
+19T4 O/H Line (caustic Tower) LPG Trtg_PC1,E4106_PC2,->,19T4 O/H Line (caustic Tower) LPG Trtg,E4106,ISOM_3,PDA,cross unit
 LPG Vaporizer Overhead_PC1,E4106_PC2,->,LPG Vaporizer Overhead,E4106,CCR,PDA,cross unit
 Nap Stabilizer Ovhd_PC1,E4106_PC2,->,Nap Stabilizer Ovhd,E4106,CDU,PDA,cross unit
 E4114 SCW Return header_PC1,E4108 SCW Return header_PC2,->,E4114 SCW Return header,E4108 SCW Return header,PDA,PDA,within unit
@@ -648,6 +652,7 @@ P-4121A (W)_PC1,NSU Tower Overhead_PC1,->,P-4121A (W),NSU Tower Overhead,PDA,CCR
 P-4121A (W)_PC1,Reflux Drum 11-D-1_PC1,->,P-4121A (W),Reflux Drum 11-D-1,PDA,CDU,cross unit
 Unstalibized Naphtha to OSBL_PC1,P-4120A (W)_PC1,->,Unstalibized Naphtha to OSBL,P-4120A (W),LOUP,PDA,cross unit
 T-2000 VGO STRIPPER_PC1,P-4120A (W)_PC1,->,T-2000 VGO STRIPPER,P-4120A (W),DHT,PDA,cross unit
+Stabilizer 102T2001(M) Overhead line_PC1,P-4120A (W)_PC1,->,Stabilizer 102T2001(M) Overhead line,P-4120A (W),CCR,PDA,cross unit
 Chiller Compressor B Primary Oil Separator_PC2,P-4120A (W)_PC1,->,Chiller Compressor B Primary Oil Separator,P-4120A (W),CCR,PDA,cross unit
 99C02A Discharge_PC1,P-4120A (W)_PC2,->,99C02A Discharge,P-4120A (W),LOUP,PDA,cross unit
 Rich amine to ARU_PC1,P-4120A (W)_PC2,->,Rich amine to ARU,P-4120A (W),LOUP,PDA,cross unit
@@ -673,6 +678,7 @@ SECOND STAGE HDS COLD SEPARATOR DRUM_PC1,99C01A_PC2,->,SECOND STAGE HDS COLD SEP
 Nitrogen tanker header_PC1,99D07A_PC1,->,Nitrogen tanker header,99D07A,LOUP,LOUP,within unit
 Fuel Gas Coalescer_PC1,99D07A_PC1,->,Fuel Gas Coalescer,99D07A,CCR,LOUP,cross unit
 Fuel gas mixing drum to Header_PC1,99D07A_PC1,->,Fuel gas mixing drum to Header,99D07A,CCR,LOUP,cross unit
+SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC3,99C01A N2 to distance piece_PC1,->,SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG.,99C01A N2 to distance piece,PG,LOUP,cross unit
 RECYCLE COMPRESSORS_PC1,99C01A N2 to distance piece_PC1,->,RECYCLE COMPRESSORS,99C01A N2 to distance piece,PG,LOUP,cross unit
 14D4X Overhead drum_PC2,99C01A N2 to distance piece_PC1,->,14D4X Overhead drum,99C01A N2 to distance piece,ISOM_3,LOUP,cross unit
 98-D-0001 (FEED SURGE DRUM)_PC1,99C01A N2 to distance piece_PC1,->,98-D-0001 (FEED SURGE DRUM),99C01A N2 to distance piece,DAK,LOUP,cross unit
@@ -690,7 +696,6 @@ RECYCLE COMPRESSORS_PC1,99C01A N2 to distance piece_PC1,->,RECYCLE COMPRESSORS,9
 99D07B_PC2,Nitrogen tanker header_PC1,->,99D07B,Nitrogen tanker header,LOUP,LOUP,within unit
 99 C01B AOP LUBE OIL SYSTEM_PC1,99D09B_PC1,->,99 C01B AOP LUBE OIL SYSTEM,99D09B,LOUP,LOUP,within unit
 99D09B_PC1,Unstalibized Naphtha to OSBL_PC1,->,99D09B,Unstalibized Naphtha to OSBL,LOUP,LOUP,within unit
-LPG Chloride Treater 102D2006A_PC1,99D09B_PC1,->,LPG Chloride Treater 102D2006A,99D09B,CCR,LOUP,cross unit
 SPLITTER POST CONDENSER_PC1,99D09B_PC2,->,SPLITTER POST CONDENSER,99D09B,PG,LOUP,cross unit
 99D02_PC1,99D12_PC1,->,99D02,99D12,LOUP,LOUP,within unit
 99D05_PC1,99D12_PC1,->,99D05,99D12,LOUP,LOUP,within unit
@@ -745,12 +750,12 @@ SPLITTER REFLUX DRUM_PC2,Unstalibized Naphtha to OSBL_PC1,->,SPLITTER REFLUX DRU
 SECOND STAGE HDS REACTOR_PC2,Unstalibized Naphtha to OSBL_PC1,->,SECOND STAGE HDS REACTOR,Unstalibized Naphtha to OSBL,PG,LOUP,cross unit
 Chiller Compressor A Primary Oil Separator_PC1,Unstalibized Naphtha to OSBL_PC1,->,Chiller Compressor A Primary Oil Separator,Unstalibized Naphtha to OSBL,CCR,LOUP,cross unit
 102FIL4053N Hydrogen Filter_PC2,Unstalibized Naphtha to OSBL_PC1,->,102FIL4053N Hydrogen Filter,Unstalibized Naphtha to OSBL,CCR,LOUP,cross unit
-99T08_PC1,99T06_PC1,->,99T08,99T06,LOUP,LOUP,within unit
+99T06_PC1,99T08_PC1,->,99T06,99T08,LOUP,LOUP,within unit
 99AFC03A/B/C/D_PC1,99T06_PC1,->,99AFC03A/B/C/D,99T06,LOUP,LOUP,within unit
 99E17_PC1,99T06_PC1,->,99E17,99T06,LOUP,LOUP,within unit
 99AFC06A/B_PC1,99T06_PC1,->,99AFC06A/B,99T06,LOUP,LOUP,within unit
 98-D-0001 (FEED SURGE DRUM)_PC1,99T06_PC1,->,98-D-0001 (FEED SURGE DRUM),99T06,DAK,LOUP,cross unit
-99T08_PC1,98-D-0001 (FEED SURGE DRUM)_PC1,->,99T08,98-D-0001 (FEED SURGE DRUM),LOUP,DAK,cross unit
+98-D-0001 (FEED SURGE DRUM)_PC1,99T08_PC1,->,98-D-0001 (FEED SURGE DRUM),99T08,DAK,LOUP,cross unit
 SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC3,99AFC03A/B/C/D_PC1,->,SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG.,99AFC03A/B/C/D,PG,LOUP,cross unit
 NHT RGC A Discharge_PC1,99AFC03A/B/C/D_PC1,->,NHT RGC A Discharge,99AFC03A/B/C/D,CCR,LOUP,cross unit
 Chiller Compressor B Primary Oil Separator_PC2,99AFC03A/B/C/D_PC1,->,Chiller Compressor B Primary Oil Separator,99AFC03A/B/C/D,CCR,LOUP,cross unit
@@ -836,6 +841,7 @@ Chiller Surge Drum D4093(R)_PC1,SECOND STAGE HDS COLD SEPARATOR DRUM_PC1,->,Chil
 STABILIZER COLUMN_PC1,SECOND STAGE HDS COLD SEPARATOR DRUM_PC2,->,STABILIZER COLUMN,SECOND STAGE HDS COLD SEPARATOR DRUM,PG,PG,within unit
 14D4X Overhead drum_PC2,SECOND STAGE HDS COLD SEPARATOR DRUM_PC2,->,14D4X Overhead drum,SECOND STAGE HDS COLD SEPARATOR DRUM,ISOM_3,PG,cross unit
 NSU Tower Overhead_PC1,SECOND STAGE HDS COLD SEPARATOR DRUM_PC2,->,NSU Tower Overhead,SECOND STAGE HDS COLD SEPARATOR DRUM,CCR,PG,cross unit
+Chiller Compressor B Primary Oil Separator_PC1,SECOND STAGE HDS COLD SEPARATOR DRUM_PC2,->,Chiller Compressor B Primary Oil Separator,SECOND STAGE HDS COLD SEPARATOR DRUM,CCR,PG,cross unit
 SECOND STAGE HDS COLD SEPARATOR DRUM_PC3,STABILIZER COLUMN_PC1,->,SECOND STAGE HDS COLD SEPARATOR DRUM,STABILIZER COLUMN,PG,PG,within unit
 SECOND STAGE HDS COLD SEPARATOR DRUM_PC3,NSU Tower Overhead_PC1,->,SECOND STAGE HDS COLD SEPARATOR DRUM,NSU Tower Overhead,PG,CCR,cross unit
 FGDS (20T1)_PC1,STABILIZER COLUMN_PC1,->,FGDS (20T1),STABILIZER COLUMN,ISOM_3,PG,cross unit
@@ -946,24 +952,20 @@ Stabilizer Condenser 102E2009 A/B inlet_PC1,Stabilizer Reciever Drum_PC1,->,Stab
 LPG Chloride Treater 102D2006A_PC1,Stabilizer Reciever Drum_PC1,->,LPG Chloride Treater 102D2006A,Stabilizer Reciever Drum,CCR,CCR,within unit
 LPG Chloride Treater 102D2006A_PC1,Stabilizer Reciever Drum_PC2,->,LPG Chloride Treater 102D2006A,Stabilizer Reciever Drum,CCR,CCR,within unit
 Lock Hopper D7002_PC1,Stabilizer Condenser 102E2009 A/B inlet_PC1,->,Lock Hopper D7002,Stabilizer Condenser 102E2009 A/B inlet,CCR,CCR,within unit
-Chiller Condenser E4091B(N)_PC2,Fuel Gas Coalescer_PC1,->,Chiller Condenser E4091B(N),Fuel Gas Coalescer,CCR,CCR,within unit
-Chiller Condenser E4091A(N)_PC2,Fuel Gas Coalescer_PC2,->,Chiller Condenser E4091A(N),Fuel Gas Coalescer,CCR,CCR,within unit
 Fuel gas mixing drum to Header_PC1,Fuel Gas Coalescer_PC2,->,Fuel gas mixing drum to Header,Fuel Gas Coalescer,CCR,CCR,within unit
 Chiller Compressor B Primary Oil Separator_PC1,Chiller Compressor A Primary Oil Separator_PC1,->,Chiller Compressor B Primary Oil Separator,Chiller Compressor A Primary Oil Separator,CCR,CCR,within unit
 THT3 O/H Line_PC1,Chiller Compressor A Primary Oil Separator_PC1,->,THT3 O/H Line,Chiller Compressor A Primary Oil Separator,CDU,CCR,cross unit
-Chiller Condenser E4091A(N)_PC1,Chiller Compressor B Primary Oil Separator_PC1,->,Chiller Condenser E4091A(N),Chiller Compressor B Primary Oil Separator,CCR,CCR,within unit
 Chiller Surge Drum D4093(R)_PC2,Chiller Compressor B Primary Oil Separator_PC1,->,Chiller Surge Drum D4093(R),Chiller Compressor B Primary Oil Separator,CCR,CCR,within unit
 LPG Vaporizer Overhead_PC2,Chiller Compressor B Primary Oil Separator_PC1,->,LPG Vaporizer Overhead,Chiller Compressor B Primary Oil Separator,CCR,CCR,within unit
 Chiller Compressor B Primary Oil Separator_PC2,LPG Vaporizer Overhead_PC1,--,Chiller Compressor B Primary Oil Separator,LPG Vaporizer Overhead,CCR,CCR,within unit
-Chiller Condenser E4091B(N)_PC1,Chiller Condenser E4091A(N)_PC1,--,Chiller Condenser E4091B(N),Chiller Condenser E4091A(N),CCR,CCR,within unit
 Chiller Condenser E4091B(N)_PC1,Chiller Surge Drum D4093(R)_PC1,->,Chiller Condenser E4091B(N),Chiller Surge Drum D4093(R),CCR,CCR,within unit
-Chiller Condenser E4091B(N)_PC2,Chiller Condenser E4091A(N)_PC2,->,Chiller Condenser E4091B(N),Chiller Condenser E4091A(N),CCR,CCR,within unit
-Chiller Surge Drum D4093(R)_PC2,Chiller Condenser E4091B(N)_PC2,->,Chiller Surge Drum D4093(R),Chiller Condenser E4091B(N),CCR,CCR,within unit
-Fuel gas mixing drum to Header_PC2,Chiller Condenser E4091B(N)_PC2,->,Fuel gas mixing drum to Header,Chiller Condenser E4091B(N),CCR,CCR,within unit
-Chiller Condenser E4091A(N)_PC1,Chiller Surge Drum D4093(R)_PC1,->,Chiller Condenser E4091A(N),Chiller Surge Drum D4093(R),CCR,CCR,within unit
-Reflux Drum 11-D-1_PC1,Chiller Surge Drum D4093(R)_PC1,->,Reflux Drum 11-D-1,Chiller Surge Drum D4093(R),CDU,CCR,cross unit
+Chiller Condenser E4091B(N)_PC2,Chiller Condenser E4091A(N)_PC2,--,Chiller Condenser E4091B(N),Chiller Condenser E4091A(N),CCR,CCR,within unit
+Chiller Condenser E4091B(N)_PC2,Chiller Reciever D4092(R)_PC2,--,Chiller Condenser E4091B(N),Chiller Reciever D4092(R),CCR,CCR,within unit
+Chiller Condenser E4091B(N)_PC2,Chiller Surge Drum D4093(R)_PC2,->,Chiller Condenser E4091B(N),Chiller Surge Drum D4093(R),CCR,CCR,within unit
+Chiller Condenser E4091A(N)_PC2,Chiller Reciever D4092(R)_PC2,--,Chiller Condenser E4091A(N),Chiller Reciever D4092(R),CCR,CCR,within unit
+Chiller Surge Drum D4093(R)_PC1,Reflux Drum 11-D-1_PC1,->,Chiller Surge Drum D4093(R),Reflux Drum 11-D-1,CCR,CDU,cross unit
 Ejector condensate drum 24-D-1004_PC1,Chiller Surge Drum D4093(R)_PC1,->,Ejector condensate drum 24-D-1004,Chiller Surge Drum D4093(R),CDU,CCR,cross unit
-Chiller Surge Drum D4093(R)_PC2,98-D-0001 (FEED SURGE DRUM)_PC1,->,Chiller Surge Drum D4093(R),98-D-0001 (FEED SURGE DRUM),CCR,DAK,cross unit
+98-D-0001 (FEED SURGE DRUM)_PC1,Chiller Surge Drum D4093(R)_PC2,->,98-D-0001 (FEED SURGE DRUM),Chiller Surge Drum D4093(R),DAK,CCR,cross unit
 102FIL4053N Hydrogen Filter_PC2,Nap Stabilizer Ovhd_PC1,->,102FIL4053N Hydrogen Filter,Nap Stabilizer Ovhd,CCR,CDU,cross unit
 Dust collector Outlet Line_PC1,Cyclemax Air Dryer Left Chamber_PC1,->,Dust collector Outlet Line,Cyclemax Air Dryer Left Chamber,CCR,CCR,within unit
 Dust collector Outlet Line_PC1,Cyclemax Air Dryer Right Chamber_PC1,->,Dust collector Outlet Line,Cyclemax Air Dryer Right Chamber,CCR,CCR,within unit

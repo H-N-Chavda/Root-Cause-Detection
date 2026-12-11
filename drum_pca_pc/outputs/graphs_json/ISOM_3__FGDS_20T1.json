@@ -9,11 +9,6 @@
  "edges_to_other_drums": [
   {
    "source": "FGDS (20T1)_PC2",
-   "target": "D4204_PC1",
-   "type": "->"
-  },
-  {
-   "source": "FGDS (20T1)_PC2",
    "target": "E207 to P205_PC1",
    "type": "->"
   },

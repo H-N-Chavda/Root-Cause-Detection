@@ -12,11 +12,6 @@
    "type": "->"
   },
   {
-   "source": "DRYERS REGENERANT DEGASSER ( 103-D-2015 )_PC1",
-   "target": "V4301_PC1",
-   "type": "->"
-  },
-  {
    "source": "V4301_PC1",
    "target": "V4121 overhead to atm_PC2",
    "type": "->"
@@ -47,8 +42,8 @@
    "type": "->"
   },
   {
-   "source": "LPG Vaporizer Overhead_PC2",
-   "target": "V4301_PC1",
+   "source": "V4301_PC1",
+   "target": "LPG Vaporizer Overhead_PC2",
    "type": "->"
   }
  ],

@@ -26,8 +26,8 @@
    "type": "->"
   },
   {
-   "source": "99T08_PC1",
-   "target": "98-D-0001 (FEED SURGE DRUM)_PC1",
+   "source": "98-D-0001 (FEED SURGE DRUM)_PC1",
+   "target": "99T08_PC1",
    "type": "->"
   },
   {
@@ -41,8 +41,8 @@
    "type": "->"
   },
   {
-   "source": "Chiller Surge Drum D4093(R)_PC2",
-   "target": "98-D-0001 (FEED SURGE DRUM)_PC1",
+   "source": "98-D-0001 (FEED SURGE DRUM)_PC1",
+   "target": "Chiller Surge Drum D4093(R)_PC2",
    "type": "->"
   }
  ]

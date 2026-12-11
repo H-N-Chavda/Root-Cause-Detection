@@ -43,6 +43,11 @@
   },
   {
    "source": "19T4 O/H Line (caustic Tower) LPG Trtg_PC1",
+   "target": "E4106_PC2",
+   "type": "->"
+  },
+  {
+   "source": "19T4 O/H Line (caustic Tower) LPG Trtg_PC1",
    "target": "SPLITTER REFLUX DRUM_PC2",
    "type": "->"
   },

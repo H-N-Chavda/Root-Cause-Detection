@@ -9,6 +9,11 @@
  "edges": [],
  "edges_to_other_drums": [
   {
+   "source": "SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC3",
+   "target": "E23 - LP steam generator_PC1",
+   "type": "->"
+  },
+  {
    "source": "SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC2",
    "target": "RGC-B Discharge_PC2",
    "type": "->"
@@ -25,7 +30,12 @@
   },
   {
    "source": "SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC3",
-   "target": "K4101 (E) 1st Stage_PC1",
+   "target": "FUEL GAS KNOCKOUT DRUM ( 103-D-3001 )_PC2",
+   "type": "->"
+  },
+  {
+   "source": "SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC3",
+   "target": "99C01A N2 to distance piece_PC1",
    "type": "->"
   },
   {

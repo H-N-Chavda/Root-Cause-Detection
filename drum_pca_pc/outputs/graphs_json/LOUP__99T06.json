@@ -7,8 +7,8 @@
  "edges": [],
  "edges_to_other_drums": [
   {
-   "source": "99T08_PC1",
-   "target": "99T06_PC1",
+   "source": "99T06_PC1",
+   "target": "99T08_PC1",
    "type": "->"
   },
   {

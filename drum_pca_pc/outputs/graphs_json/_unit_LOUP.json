@@ -284,8 +284,8 @@
    "type": "--"
   },
   {
-   "source": "99T08_PC1",
-   "target": "99T06_PC1",
+   "source": "99T06_PC1",
+   "target": "99T08_PC1",
    "type": "->"
   },
   {
@@ -315,6 +315,11 @@
   }
  ],
  "edges_to_other_units": [
+  {
+   "source": "99C01A N2 to distance piece_PC1",
+   "target": "T4201_PC1",
+   "type": "->"
+  },
   {
    "source": "99D09B_PC1",
    "target": "D4207_PC1",
@@ -586,11 +591,6 @@
    "type": "->"
   },
   {
-   "source": "99C01A N2 to distance piece_PC1",
-   "target": "K4101 (E) 1st Stage_PC1",
-   "type": "->"
-  },
-  {
    "source": "99D05_PC2",
    "target": "P4106 Dosing pump_PC2",
    "type": "->"
@@ -603,6 +603,11 @@
   {
    "source": "99C01A N2 to distance piece_PC1",
    "target": "V4121 overhead to atm_PC1",
+   "type": "->"
+  },
+  {
+   "source": "99AFC06A/B_PC1",
+   "target": "C4103 overhead_PC2",
    "type": "->"
   },
   {
@@ -691,6 +696,11 @@
    "type": "->"
   },
   {
+   "source": "SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC3",
+   "target": "99C01A N2 to distance piece_PC1",
+   "type": "->"
+  },
+  {
    "source": "RECYCLE COMPRESSORS_PC1",
    "target": "99C01A N2 to distance piece_PC1",
    "type": "->"
@@ -703,11 +713,6 @@
   {
    "source": "98-D-0001 (FEED SURGE DRUM)_PC1",
    "target": "99C01A N2 to distance piece_PC1",
-   "type": "->"
-  },
-  {
-   "source": "LPG Chloride Treater 102D2006A_PC1",
-   "target": "99D09B_PC1",
    "type": "->"
   },
   {
@@ -876,8 +881,8 @@
    "type": "->"
   },
   {
-   "source": "99T08_PC1",
-   "target": "98-D-0001 (FEED SURGE DRUM)_PC1",
+   "source": "98-D-0001 (FEED SURGE DRUM)_PC1",
+   "target": "99T08_PC1",
    "type": "->"
   },
   {

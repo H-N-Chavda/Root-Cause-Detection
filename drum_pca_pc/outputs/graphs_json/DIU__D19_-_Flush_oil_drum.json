@@ -38,6 +38,11 @@
    "type": "->"
   },
   {
+   "source": "D19 - Flush oil drum_PC2",
+   "target": "T03 - Stripped gas amine absorber_PC1",
+   "type": "->"
+  },
+  {
    "source": "D19 - Flush oil drum_PC1",
    "target": "Product diesel coalescer_PC1",
    "type": "->"
@@ -75,11 +80,6 @@
   {
    "source": "14D5X overhead drum_PC1",
    "target": "D19 - Flush oil drum_PC1",
-   "type": "->"
-  },
-  {
-   "source": "MUG-A 1st stage discharge_PC1",
-   "target": "D19 - Flush oil drum_PC2",
    "type": "->"
   },
   {

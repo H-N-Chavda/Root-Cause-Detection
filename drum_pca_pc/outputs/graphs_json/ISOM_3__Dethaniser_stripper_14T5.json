@@ -13,17 +13,7 @@
   },
   {
    "source": "Dethaniser stripper (14T5)_PC1",
-   "target": "Stripper_PC1",
-   "type": "->"
-  },
-  {
-   "source": "Dethaniser stripper (14T5)_PC1",
    "target": "ISOMERISATION REACTOR ( 103-R-2002 ) outlet_PC1",
-   "type": "->"
-  },
-  {
-   "source": "Dethaniser stripper (14T5)_PC1",
-   "target": "STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1",
    "type": "->"
   },
   {

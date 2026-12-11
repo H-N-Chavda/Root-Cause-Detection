@@ -48,11 +48,6 @@
    "type": "->"
   },
   {
-   "source": "Fuel gas mixing drum to Header_PC2",
-   "target": "Chiller Condenser E4091B(N)_PC2",
-   "type": "->"
-  },
-  {
    "source": "Fuel gas mixing drum to Header_PC1",
    "target": "Fuel gas mixing drum overhead_PC2",
    "type": "->"

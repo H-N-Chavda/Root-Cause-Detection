@@ -8,11 +8,6 @@
  "edges": [],
  "edges_to_other_drums": [
   {
-   "source": "AMINE ABSORBER_PC1",
-   "target": "D4204_PC1",
-   "type": "->"
-  },
-  {
    "source": "AMINE ABSORBER_PC2",
    "target": "R3201 Top_PC1",
    "type": "->"

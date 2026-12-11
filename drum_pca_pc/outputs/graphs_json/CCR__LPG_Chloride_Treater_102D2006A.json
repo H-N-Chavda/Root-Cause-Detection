@@ -18,11 +18,6 @@
   },
   {
    "source": "LPG Chloride Treater 102D2006A_PC1",
-   "target": "99D09B_PC1",
-   "type": "->"
-  },
-  {
-   "source": "LPG Chloride Treater 102D2006A_PC1",
    "target": "Stabilizer Reciever Drum_PC1",
    "type": "->"
   },

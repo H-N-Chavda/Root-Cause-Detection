@@ -8,11 +8,6 @@
  "edges": [],
  "edges_to_other_drums": [
   {
-   "source": "K4101 (E) 1st Stage_PC1",
-   "target": "T4201_PC1",
-   "type": "->"
-  },
-  {
    "source": "K4101 (E) 1st Stage_PC2",
    "target": "T4201_PC1",
    "type": "->"
@@ -23,18 +18,8 @@
    "type": "->"
   },
   {
-   "source": "K4101 (E) 1st Stage_PC1",
-   "target": "E23 - LP steam generator_PC1",
-   "type": "->"
-  },
-  {
    "source": "K4101 (E) 1st Stage_PC2",
    "target": "E23 - LP steam generator_PC1",
-   "type": "->"
-  },
-  {
-   "source": "K4101 (E) 1st Stage_PC1",
-   "target": "STABILIZER REFLUX DRUM ( 103-D-2005 )_PC1",
    "type": "->"
   },
   {
@@ -43,37 +28,7 @@
    "type": "->"
   },
   {
-   "source": "K4101 (E) 1st Stage_PC1",
-   "target": "FUEL GAS KNOCKOUT DRUM ( 103-D-3001 )_PC2",
-   "type": "->"
-  },
-  {
-   "source": "V4121 overhead to atm_PC2",
-   "target": "K4101 (E) 1st Stage_PC1",
-   "type": "->"
-  },
-  {
-   "source": "C4103 overhead_PC1",
-   "target": "K4101 (E) 1st Stage_PC1",
-   "type": "->"
-  },
-  {
-   "source": "C4103 overhead_PC2",
-   "target": "K4101 (E) 1st Stage_PC1",
-   "type": "->"
-  },
-  {
-   "source": "99C01A N2 to distance piece_PC1",
-   "target": "K4101 (E) 1st Stage_PC1",
-   "type": "->"
-  },
-  {
-   "source": "SHU FEED FIRST STAGE/HDS EFFLUENT EXCHG._PC3",
-   "target": "K4101 (E) 1st Stage_PC1",
-   "type": "->"
-  },
-  {
-   "source": "C4103 overhead_PC1",
+   "source": "C4105 overhead_PC1",
    "target": "K4101 (E) 1st Stage_PC2",
    "type": "->"
   },
@@ -93,15 +48,12 @@
    "type": "->"
   },
   {
-   "source": "SHU REACTOR_PC2",
-   "target": "K4101 (E) 1st Stage_PC2",
-   "type": "->"
-  },
-  {
    "source": "Stabilizer 102T2001(M) Overhead line_PC1",
    "target": "K4101 (E) 1st Stage_PC2",
    "type": "->"
   }
  ],
- "nodes_not_in_pc": []
+ "nodes_not_in_pc": [
+  "K4101 (E) 1st Stage_PC1"
+ ]
 }

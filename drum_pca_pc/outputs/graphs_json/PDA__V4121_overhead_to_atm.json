@@ -53,8 +53,13 @@
    "type": "->"
   },
   {
-   "source": "V4121 overhead to atm_PC2",
-   "target": "K4101 (E) 1st Stage_PC1",
+   "source": "C4103 overhead_PC1",
+   "target": "V4121 overhead to atm_PC1",
+   "type": "->"
+  },
+  {
+   "source": "C4103 overhead_PC2",
+   "target": "V4121 overhead to atm_PC1",
    "type": "->"
   },
   {
@@ -79,11 +84,6 @@
   },
   {
    "source": "FUEL GAS KNOCKOUT DRUM_PC1",
-   "target": "V4121 overhead to atm_PC1",
-   "type": "->"
-  },
-  {
-   "source": "NSU Tower Overhead_PC1",
    "target": "V4121 overhead to atm_PC1",
    "type": "->"
   },

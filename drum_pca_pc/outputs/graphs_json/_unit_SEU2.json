@@ -143,6 +143,11 @@
    "type": "->"
   },
   {
+   "source": "C4105 overhead_PC1",
+   "target": "D3209_PC1",
+   "type": "->"
+  },
+  {
    "source": "C4105 overhead_PC2",
    "target": "D3209_PC1",
    "type": "->"
@@ -194,16 +199,6 @@
   },
   {
    "source": "103-E-2004 tube side inlet (MP Steam)_PC1",
-   "target": "T3201 Top_PC1",
-   "type": "->"
-  },
-  {
-   "source": "C4103 overhead_PC1",
-   "target": "T3201 Top_PC1",
-   "type": "->"
-  },
-  {
-   "source": "C4103 overhead_PC2",
    "target": "T3201 Top_PC1",
    "type": "->"
   },
@@ -389,6 +384,11 @@
   },
   {
    "source": "P4121E balancing line_PC2",
+   "target": "PIC3501 discharge_PC1",
+   "type": "->"
+  },
+  {
+   "source": "C4105 overhead_PC1",
    "target": "PIC3501 discharge_PC1",
    "type": "->"
   },

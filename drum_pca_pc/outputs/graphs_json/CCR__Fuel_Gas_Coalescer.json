@@ -28,6 +28,11 @@
    "type": "->"
   },
   {
+   "source": "Fuel Gas Coalescer_PC2",
+   "target": "ISOM FSD_PC2",
+   "type": "->"
+  },
+  {
    "source": "FUEL GAS KNOCKOUT DRUM ( 103-D-3001 )_PC1",
    "target": "Fuel Gas Coalescer_PC2",
    "type": "->"
@@ -50,16 +55,6 @@
   {
    "source": "Fuel Gas Coalescer_PC1",
    "target": "NSU Tower Overhead_PC1",
-   "type": "->"
-  },
-  {
-   "source": "Chiller Condenser E4091B(N)_PC2",
-   "target": "Fuel Gas Coalescer_PC1",
-   "type": "->"
-  },
-  {
-   "source": "Chiller Condenser E4091A(N)_PC2",
-   "target": "Fuel Gas Coalescer_PC2",
    "type": "->"
   },
   {
