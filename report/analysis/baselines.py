@@ -1,4 +1,4 @@
-"""Chance baselines for the report, from saved outputs only (t2/*.parquet, flare_mask.parquet,
+"""Chance baselines for the report, from saved outputs only (drum_pca_pc/outputs/t2/*.parquet, flare_mask.parquet,
 flare_detection_events.csv, t2_index.csv, root_causes.csv). Run: venv/bin/python report/analysis/baselines.py"""
 import time, json
 from pathlib import Path
@@ -18,7 +18,7 @@ in_flare = mask.in_flare.to_numpy()
 X = np.full((len(idx), n), np.nan, dtype=np.float32)
 names = []
 for k, r in enumerate(idx.itertuples(index=False)):
-    f = R / "t2" / r.unit / Path(str(r.file).replace("\\", "/")).name
+    f = O / "t2" / r.unit / Path(str(r.file).replace("\\", "/")).name
     X[k] = pd.read_parquet(f, columns=["T2"])["T2"].to_numpy()
     names.append(f"{r.unit}/{r.drum}")
 thr = idx.threshold.to_numpy(dtype=np.float32)
