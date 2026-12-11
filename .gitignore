@@ -33,8 +33,6 @@ Dataset_HPCL/
 # Large or scratch artefacts kept on disk only
 # Stray root-level copy of the per-unit T2 tree
 /t2/
-# Scratch slide previews
-/Claude outputs/
 # Empty; the library writes timestamped runs here (causal_bench.paths)
 /results/
 # Scratch pickles
